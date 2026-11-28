@@ -1,3 +1,21 @@
+/* v1 (speed): skip DOM writes that change nothing. Many tile/list scripts re-apply the same class, style, text or image
+   every few hundred ms; each identical write still wakes every page watcher and makes the browser restyle, which shows as
+   flicker on phones. Writes that change something go through exactly as before. */
+(function(){if(window.__kSame)return;window.__kSame=1;try{
+var E=Element.prototype,sa=E.setAttribute,IMG=window.HTMLImageElement;
+function loaded(el){return IMG&&el instanceof IMG&&el.complete&&el.naturalWidth>0}
+E.setAttribute=function(n,v){var k=String(n).toLowerCase();if(this.getAttribute(n)===String(v)&&(k==="src"||k==="srcset"?loaded(this):k!=="href"&&k!=="data"))return;return sa.apply(this,arguments)};
+var T=DOMTokenList.prototype,ad=T.add,rm=T.remove,tg=T.toggle,i;
+T.add=function(){for(i=0;i<arguments.length;i++)if(!this.contains(arguments[i]))return ad.apply(this,arguments)};
+T.remove=function(){for(i=0;i<arguments.length;i++)if(this.contains(arguments[i]))return rm.apply(this,arguments)};
+T.toggle=function(t,f){if(arguments.length>1&&this.contains(t)===!!f)return !!f;return tg.apply(this,arguments)};
+var C=CSSStyleDeclaration.prototype,sp=C.setProperty;
+C.setProperty=function(n,v,p){if(v!=null&&v!==""&&this.getPropertyValue(n)===String(v)&&this.getPropertyPriority(n)===(p||""))return;return sp.apply(this,arguments)};
+var d=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");
+if(d&&d.set)Object.defineProperty(Node.prototype,"textContent",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){if(this.nodeType===1){var c=this.firstChild,s=v==null?"":String(v);if(c?!c.nextSibling&&c.nodeType===3&&c.data===s:s==="")return}d.set.call(this,v)}});
+var q=IMG&&Object.getOwnPropertyDescriptor(IMG.prototype,"src");
+if(q&&q.set)Object.defineProperty(IMG.prototype,"src",{configurable:true,enumerable:q.enumerable,get:q.get,set:function(v){if(loaded(this)&&this.getAttribute("src")===String(v))return;q.set.call(this,v)}});
+}catch(e){}})();
 /* v235: one posts list per page. Many parts of the site ask Blogger for the same summary feed (all posts, a label, a page of it,
    only some fields). This answers every plain /feeds/posts/summary[/-/Label] JSON request from ONE fetch of the full list,
    filtering by label and slicing start-index/max-results here. Searches, orderby, date ranges and single-post feeds go to Blogger. */
