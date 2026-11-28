@@ -2046,10 +2046,10 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 (function(){
   function fix(){
     var row = document.querySelector(".prose > .poem-row");
-    var ed = row && row.querySelector(".end-doodle");
+    var ed = row && (row.querySelector(".end-doodle") || row.parentNode.querySelector(":scope > .end-doodle.kend-centre"));
     if (!ed) return;
     ed.classList.add("kend-centre");
-    row.parentNode.insertBefore(ed, row.nextSibling);
+    if (row.nextSibling !== ed) row.parentNode.insertBefore(ed, row.nextSibling);
   }
   if (!document.getElementById("kend-css")){
     var st = document.createElement("style"); st.id = "kend-css";
@@ -2061,7 +2061,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
   window.addEventListener("load", fix);
   if (window.MutationObserver){
     var pr = document.querySelector(".prose");
-    if (pr) new MutationObserver(function(){ if (pr.querySelector(".poem-row .end-doodle")) fix(); }).observe(pr, {childList: true});
+    if (pr) new MutationObserver(function(){ var r = pr.querySelector(":scope > .poem-row"); if (r && (r.querySelector(".end-doodle") || (pr.querySelector(":scope > .end-doodle.kend-centre") && r.nextSibling !== pr.querySelector(":scope > .end-doodle.kend-centre")))) fix(); }).observe(pr, {childList: true});
   }
 })();
 
