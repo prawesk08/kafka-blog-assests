@@ -1762,6 +1762,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     var L = isNe
       ? {share: "सेयर गर्नुहोस्", copy: "लिङ्क कपी गर्नुहोस्", copied: "लिङ्क कपी भयो", wa: "WhatsApp", fb: "Facebook", x: "X", sp: item.spotify ? "Spotify मा सुन्नुहोस्" : "Spotify मा बासभका पोडकास्ट", fs: "पूर्ण स्क्रिनमा हेर्नुहोस्", about: "भिडियोबारे", lines: "मुख्य पंक्तिहरू", read: "लेख पढ्नुहोस्", listen: "Spotify मा सुन्नुहोस्", more: "अरू पढ्नुहोस्", blog: "Kafkaintherun बासभको द्विभाषिक (नेपाली/अंग्रेजी) ब्लग हो: कविता, कथा, चिठी र विज्ञान-इतिहासका लेख। kafka.blog मा पढ्नुहोस्, हेर्नुहोस्, सुन्नुहोस्।"}
       : {share: "Share", copy: "Copy link", copied: "Link copied", wa: "WhatsApp", fb: "Facebook", x: "X", sp: item.spotify ? "Listen on Spotify" : "Basava on Spotify", fs: "View full screen", about: "About this video", lines: "Top lines", read: "Read the article", listen: "Listen on Spotify", more: "More to read", blog: "Kafkaintherun is the bilingual (Nepali and English) blog of Basava (बासभ): poems, stories, letters and essays on science and history. Read, watch and listen at kafka.blog."};
+    if (item.kind === "song") L.about = isNe ? "गीतबारे" : "About this song";
     var spUrl = item.spotify || SPOTIFY[isNe ? "ne" : "en"];
     var eu = encodeURIComponent(shareUrl), et = encodeURIComponent(shareText);
     var canNative = !!navigator.share;
@@ -1821,6 +1822,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 
     var stage = fig.querySelector(".kvid-stage");
     if (item.ratio){ stage.style.aspectRatio = item.ratio; fig.classList.add("kvid-square"); }
+    if (item.place === "top") fig.classList.add("kvid-top");
     /* v202: full screen, rotate, mini player and background play come from the sitewide player (KPlayer, end of file) */
     if (window.KPlayer) window.KPlayer.enhance(vid);
     var toast = fig.querySelector(".kvid-toast");
