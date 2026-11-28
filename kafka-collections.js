@@ -1124,7 +1124,7 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
   try{
    var c=document.querySelectorAll('.kctl');for(var i=0;i<c.length;i++)P(c[i],{display:'grid','grid-template-columns':'minmax(0,1fr)',gap:'8px',width:'100%'});
    var g=document.querySelectorAll('.kord,.klsw');
-   for(var j=0;j<g.length;j++){P(g[j],{display:'flex',width:'100%','box-sizing':'border-box','margin-left':'0','margin-right':'0'});
+   for(var j=0;j<g.length;j++){/* v122: a switch another script has hidden (one language only) stays hidden. Forcing it back to flex every 3 s made it flash and pushed the tiles down 44px, then back up, which is the phone flicker */ if(getComputedStyle(g[j]).display==='none')continue;P(g[j],{display:'flex',width:'100%','box-sizing':'border-box','margin-left':'0','margin-right':'0'});
     for(var k=0;k<g[j].children.length;k++)P(g[j].children[k],{flex:'1 1 0','min-width':'0','text-align':'center','justify-content':'center','white-space':'nowrap','padding-left':'6px','padding-right':'6px'})}
   }catch(e){}
  }
