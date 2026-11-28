@@ -10,6 +10,14 @@
   var root = document.getElementById("kplaylists");
   if (!root || root.getAttribute("data-kpl-ready")) return;
   root.setAttribute("data-kpl-ready", "1");
+  /* v6 (2026-11-28): full screen, rotate, mini player and background play for the film panel come from kafka-player.js */
+  (function(){
+    if (window.KPlayer || document.getElementById("kpx-js")) return;
+    var me = document.currentScript && document.currentScript.src;
+    var sc = document.createElement("script"); sc.id = "kpx-js"; sc.async = true;
+    sc.src = (me ? me.replace(/[^\/]*$/, "") : "https://assets.kafka.blog/") + "kafka-player.js?v=1";
+    document.head.appendChild(sc);
+  })();
 
   var AUDIO = "https://audio.kafka.blog/";
   var LS = "kpl-lang";

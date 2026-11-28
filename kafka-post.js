@@ -1578,6 +1578,21 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
   var AUDIO_BASE = "https://audio.kafka.blog/";
   /* films the owner has said not to show on the blog, even if R2 lists them (v194: Hippies un-hidden at the owner's request, 2026-11-27) */
   var FILM_SKIP = {};
+  /* v202 (2026-11-28): the owner's own films and songs. They replace the generated film for that post, sit centred at the
+     top of the post, and the old embed of the same file in the post body is removed. Files live in assets/films/. */
+  var OWN_FILMS = {
+    "/2026/04/the-name-i-once-wore.html": {
+      slug: "the-name-i-once-wore-song", kind: "song", type: "poem", lang: "en", place: "top", ratio: "1 / 1",
+      src: "https://assets.kafka.blog/films/the-name-i-once-wore.mp4?v=1",
+      poster: "https://assets.kafka.blog/films/the-name-i-once-wore.jpg?v=1",
+      title: "The Name I Once Wore (original song) | Basava",
+      heading: "The Name I Once Wore",
+      alt: "Cover art for The Name I Once Wore: a snake coiled on cracked earth, scraps of cloth and an old key, on stitched paper.",
+      uploadDate: "2026-04-06", duration: 169, durationIso: "PT2M49S",
+      keywords: ["The Name I Once Wore", "original song", "Basava", "Kafkaintherun"],
+      dropEmbed: "Z85XdqJG"
+    }
+  };
   function fromFlat(e){
     if (!e || !e.v16) return null;
     var cat = String(e.category || "");
@@ -1656,7 +1671,13 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       "@media (max-width:820px){.kvid-wrap{margin:1.1em 0 1.4em}}",
       ".kvid-hold{box-shadow:none}.kvid-hold .kvid-stage{background:#e9e4da}.kvid-hold-meta{min-height:150px}",
       ".kvid-doc.kvid-hold .kvid-hold-meta{min-height:150px}",
-      "@media (max-width:640px){.kpl-col .kvid-hold-meta{min-height:288px}}"
+      "@media (max-width:640px){.kpl-col .kvid-hold-meta{min-height:288px}}",
+      /* v202: the owner's own song/film, centred at the top of the whole post */
+      ".prose>.kvid-wrap.kvid-top{width:100%!important;max-width:440px!important;margin:4px auto 22px!important;display:block}",
+      ".kvid-wrap.kvid-square .kvid-stage{aspect-ratio:1/1}",
+      ".kvid-wrap.kvid-square .kvid-stage video{object-fit:contain}",
+      ".kvid-top.kvid-hold .kvid-hold-meta{min-height:96px}",
+      "@media (max-width:640px){.prose>.kvid-wrap.kvid-top{max-width:100%!important;margin:2px auto 18px!important}}"
     ].join("");
     document.head.appendChild(st);
   }
@@ -1702,7 +1723,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 
   /* v197: Spotify show links (a film's own episode, item.spotify, wins), kind labels, icon row, quotes and links */
   var SPOTIFY = {en: "https://open.spotify.com/show/43tPb3BsR0uvj6YpPSJEwp", ne: "https://open.spotify.com/show/67ic9qmrYOxsSaDknnnCLT"};
-  var KINDS = {poem: ["कविता", "Poem"], story: ["कथा", "Story"], letter: ["चिठी", "Letter"], science: ["विज्ञान", "Science"], history: ["इतिहास", "History"]};
+  var KINDS = {song: ["गीत", "Song"], poem: ["कविता", "Poem"], story: ["कथा", "Story"], letter: ["चिठी", "Letter"], science: ["विज्ञान", "Science"], history: ["इतिहास", "History"]};
   function kindLabel(item, isNe){
     var k = KINDS[item.kind] || KINDS[item.type === "documentary" ? "history" : item.type === "story" ? "story" : "poem"];
     return k[isNe ? 0 : 1];
@@ -1719,14 +1740,6 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     var q = ""; (item.quotes || []).some(function(x){ if (x && x.length <= 110){ q = x; return true; } return false; });
     var tail = isNe ? (h + " (" + kn + "), बासभ · Kafkaintherun") : (h + " (" + kn + "), Basava · Kafkaintherun");
     return (q ? "“" + q + "” — " : "") + tail;
-  }
-  function enterFs(stage, vid){
-    var d = document;
-    if (d.fullscreenElement || d.webkitFullscreenElement){ try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){} (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
-    /* v71: full screen opens in landscape where the browser allows it (the tap is the user's own request) */
-    if (stage.requestFullscreen) stage.requestFullscreen().then(function(){ try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){}); } catch(e){} }).catch(function(){ if (vid.webkitEnterFullscreen) vid.webkitEnterFullscreen(); });
-    else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
-    else if (vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
   }
   var IC = {
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.9l7.6-3.7M8.2 13.1l7.6 3.7"/></svg>',
@@ -1749,6 +1762,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     var L = isNe
       ? {share: "सेयर गर्नुहोस्", copy: "लिङ्क कपी गर्नुहोस्", copied: "लिङ्क कपी भयो", wa: "WhatsApp", fb: "Facebook", x: "X", sp: item.spotify ? "Spotify मा सुन्नुहोस्" : "Spotify मा बासभका पोडकास्ट", fs: "पूर्ण स्क्रिनमा हेर्नुहोस्", about: "भिडियोबारे", lines: "मुख्य पंक्तिहरू", read: "लेख पढ्नुहोस्", listen: "Spotify मा सुन्नुहोस्", more: "अरू पढ्नुहोस्", blog: "Kafkaintherun बासभको द्विभाषिक (नेपाली/अंग्रेजी) ब्लग हो: कविता, कथा, चिठी र विज्ञान-इतिहासका लेख। kafka.blog मा पढ्नुहोस्, हेर्नुहोस्, सुन्नुहोस्।"}
       : {share: "Share", copy: "Copy link", copied: "Link copied", wa: "WhatsApp", fb: "Facebook", x: "X", sp: item.spotify ? "Listen on Spotify" : "Basava on Spotify", fs: "View full screen", about: "About this video", lines: "Top lines", read: "Read the article", listen: "Listen on Spotify", more: "More to read", blog: "Kafkaintherun is the bilingual (Nepali and English) blog of Basava (बासभ): poems, stories, letters and essays on science and history. Read, watch and listen at kafka.blog."};
+    if (item.kind === "song") L.about = isNe ? "गीतबारे" : "About this song";
     var spUrl = item.spotify || SPOTIFY[isNe ? "ne" : "en"];
     var eu = encodeURIComponent(shareUrl), et = encodeURIComponent(shareText);
     var canNative = !!navigator.share;
@@ -1771,10 +1785,9 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 
     fig.innerHTML =
       '<div class="kvid-stage">' +
-        '<video controls playsinline preload="metadata" poster="' + esc(item.poster) + '" aria-label="' + esc(item.alt) + '" title="' + esc(item.title) + '">' +
+        '<video controls playsinline autopictureinpicture x-webkit-airplay="allow" preload="metadata" poster="' + esc(item.poster) + '" aria-label="' + esc(item.alt) + '" title="' + esc(item.title) + '">' +
           '<source src="' + esc(item.src) + '" type="video/mp4"/>' +
         '</video>' +
-        '<button type="button" class="kvid-fs" aria-label="' + esc(L.fs) + '" title="' + esc(L.fs) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
       '</div>' +
       '<figcaption class="kvid-meta">' +
         '<div class="kvid-bar">' +
@@ -1808,52 +1821,10 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     }, true);
 
     var stage = fig.querySelector(".kvid-stage");
-    fig.querySelector(".kvid-fs").addEventListener("click", function(){ enterFs(stage, vid); });
-    /* v71: background play, only after the viewer agrees */
-    (function(){
-      var KEY = "kvid-bg-ok", ok = false;
-      try { ok = localStorage.getItem(KEY) === "1"; } catch(e){}
-      var btn = document.createElement("button");
-      btn.type = "button"; btn.className = "kvid-bg";
-      var lbl = isNe ? "पृष्ठभूमिमा चलाउनुहोस्" : "Keep playing in the background";
-      btn.setAttribute("aria-label", lbl); btn.setAttribute("title", lbl); btn.setAttribute("aria-pressed", "false");
-      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><rect x="12" y="10" width="7" height="5" rx="1"/><path d="M8 21h8"/></svg>';
-      stage.appendChild(btn);
-      var on = false;
-      function setMedia(){
-        if (!("mediaSession" in navigator)) return;
-        try {
-          navigator.mediaSession.metadata = new MediaMetadata({ title: item.title || document.title, artist: "Kafkaintherun", artwork: item.poster ? [{ src: item.poster }] : [] });
-          navigator.mediaSession.setActionHandler("play", function(){ vid.play(); });
-          navigator.mediaSession.setActionHandler("pause", function(){ vid.pause(); });
-          try { navigator.mediaSession.setActionHandler("enterpictureinpicture", function(){ if (vid.requestPictureInPicture) vid.requestPictureInPicture().catch(function(){}); }); } catch(e){}
-        } catch(e){}
-      }
-      function enable(){
-        on = true; btn.classList.add("on"); btn.setAttribute("aria-pressed", "true"); setMedia();
-        if (vid.requestPictureInPicture && !vid.paused && document.pictureInPictureEnabled) vid.requestPictureInPicture().catch(function(){});
-        var t = fig.querySelector(".kvid-toast"); if (t){ t.textContent = isNe ? "पृष्ठभूमि प्ले खुला छ" : "Background play is on"; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2200); }
-      }
-      function disable(){ on = false; btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); }
-      btn.addEventListener("click", function(){
-        if (on){ disable(); return; }
-        if (ok){ enable(); return; }
-        var q = isNe ? "यो भिडियो ट्याब छोडे वा स्क्रिन बन्द गरे पनि चलिरहन दिने?" : "Allow this video to keep playing when you leave this tab or lock your screen?";
-        if (window.confirm(q)){ ok = true; try { localStorage.setItem(KEY, "1"); } catch(e){} enable(); }
-      });
-      document.addEventListener("visibilitychange", function(){
-        if (!on) return;
-        if (document.hidden && !vid.paused){
-          if (vid.requestPictureInPicture && document.pictureInPictureEnabled && !document.pictureInPictureElement) vid.requestPictureInPicture().catch(function(){});
-        }
-      });
-      vid.addEventListener("pause", function(){
-        if (on && document.hidden && !vid.ended){ setTimeout(function(){ if (document.hidden && vid.paused) vid.play().catch(function(){}); }, 150); }
-      });
-      var st = document.createElement("style");
-      st.textContent = ".kvid-bg{position:absolute;top:8px;right:50px;z-index:3;appearance:none;border:0;background:rgba(0,0,0,.55);color:#fff;width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.85;padding:0}.kvid-bg:hover,.kvid-bg:focus-visible{opacity:1;background:rgba(0,0,0,.75)}.kvid-bg.on{background:#9a5047;opacity:1}.kvid-bg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}";
-      if (!document.getElementById("kvid-bg-css")){ st.id = "kvid-bg-css"; document.head.appendChild(st); }
-    })();
+    if (item.ratio){ stage.style.aspectRatio = item.ratio; fig.classList.add("kvid-square"); }
+    if (item.place === "top") fig.classList.add("kvid-top");
+    /* v202: full screen, rotate, mini player and background play come from the sitewide player (KPlayer, end of file) */
+    if (window.KPlayer) window.KPlayer.enhance(vid);
     var toast = fig.querySelector(".kvid-toast");
     var nat = fig.querySelector(".kvid-native");
     if (nat) nat.addEventListener("click", function(){
@@ -1925,7 +1896,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     "/2025/08/usaka-lagi-kabita.html":"poem", "/2025/04/blue-ode-to-you_3.html":"poem", "/2025/04/dreams-poetry-sunsets.html":"poem",
     "/2025/04/muse.html":"poem", "/2025/04/note-to-self.html":"poem", "/2025/04/old-house-across-the-street.html":"poem",
     "/2025/04/she-is-not-here-but-she-is-everywhere.html":"poem", "/2025/04/sunsets-again.html":"poem", "/2026/06/the-long-way-back.html":"poem",
-    "/2026/04/the-name-i-once-wore.html":"poem", "/2026/02/happy-birthday.html":"story", "/2025/03/poetry.html":"story"
+    "/2026/04/the-name-i-once-wore.html":"top", "/2026/02/happy-birthday.html":"story", "/2025/03/poetry.html":"story"
   };
   var kvidGone = false;
   function holdPlace(){
@@ -1935,16 +1906,26 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     var hold = document.querySelector(".kvid-hold");
     if (!hold){
       hold = document.createElement("figure");
-      hold.className = "kvid-wrap kvid-hold" + (t === "poem" ? " kvid-poem" : " kvid-doc");
+      hold.className = "kvid-wrap kvid-hold" + (t === "top" ? " kvid-poem kvid-top kvid-square" : t === "poem" ? " kvid-poem" : " kvid-doc");
       hold.setAttribute("aria-hidden", "true");
       hold.innerHTML = '<div class="kvid-stage"></div><div class="kvid-meta kvid-hold-meta"></div>';
     }
-    placeNode(hold, {type: t});
+    placeNode(hold, {type: t === "top" ? "poem" : t, place: t === "top" ? "top" : ""});
   }
 
   function placeNode(fig, item){
     var prose = document.querySelector(".prose");
     if (!prose) return;
+    /* v202: the owner's own film or song (OWN_FILMS) sits at the very top of the post, centred on the whole post,
+       above the poem and its photo/drawing column. */
+    if (item.place === "top"){
+      var prow = prose.querySelector(":scope > .poem-row");
+      var ref = prow || prose.firstChild;
+      if (fig.parentNode === prose && fig.nextSibling === ref) return;
+      if (fig.parentNode === prose && !prow && prose.firstChild === fig) return;
+      prose.insertBefore(fig, ref);
+      return;
+    }
     var isPoem = item.type === "poem" || prose.classList.contains("poem") || !!prose.querySelector(".poem-row, .verse");
     if (isPoem){
       // Poem layout with the photo column: the film goes at the top of that column, the photo below it, the poem stays in front.
@@ -2018,6 +1999,26 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     }
   }
   function getJSON(u){ return fetch(u, {cache: "default"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
+  function dropOldEmbed(id){
+    function run(){
+      var prose = document.querySelector(".prose"); if (!prose) return;
+      Array.prototype.forEach.call(prose.querySelectorAll('.kafka-video, a[href*="videopress.com/v/' + id + '"]'), function(el){
+        if (el.closest(".kvid-wrap")) return;
+        if (el.classList.contains("kafka-video") && !el.querySelector('iframe[src*="drive.google.com"]')) return;
+        var host = el.tagName === "A" ? (el.closest("p") || el) : el;
+        if (host.parentNode) host.parentNode.removeChild(host);
+      });
+    }
+    run(); setTimeout(run, 300); setTimeout(run, 1200); setTimeout(run, 3000);
+    if (window.MutationObserver){ var pr = document.querySelector(".prose"); if (pr) new MutationObserver(run).observe(pr, {childList: true, subtree: true}); }
+  }
+  if (OWN_FILMS[path]){
+    var own = {}, ok;
+    for (ok in OWN_FILMS[path]) own[ok] = OWN_FILMS[path][ok];
+    if (!own.description) own.description = metaContent('meta[name="description"]') || metaContent('meta[property="og:description"]');
+    if (own.dropEmbed) dropOldEmbed(own.dropEmbed);
+    mountVideo(own);
+  } else
   Promise.all([getJSON(MANIFEST_URL), getJSON(CAPTIONS_URL)])
     .then(function(res){
       var base = manifestEntry(res[0], path);
@@ -2040,4 +2041,38 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     })
     .catch(dropHold);
   function dropHold(){ kvidGone = true; var h = document.querySelector(".kvid-hold"); if (h && h.parentNode) h.parentNode.removeChild(h); }
+})();
+
+/* v202 (2026-11-28): poem posts. The end mark (doodle) under a poem was centred on the poem column only;
+   it now sits under the poem and its photo column, centred on the whole post. */
+(function(){
+  function fix(){
+    var row = document.querySelector(".prose > .poem-row");
+    var ed = row && (row.querySelector(".end-doodle") || row.parentNode.querySelector(":scope > .end-doodle.kend-centre"));
+    if (!ed) return;
+    ed.classList.add("kend-centre");
+    if (row.nextSibling !== ed) row.parentNode.insertBefore(ed, row.nextSibling);
+  }
+  if (!document.getElementById("kend-css")){
+    var st = document.createElement("style"); st.id = "kend-css";
+    st.textContent = ".prose>.end-doodle.kend-centre{display:block!important;float:none!important;margin:20px auto 8px!important;position:static!important;left:auto!important;right:auto!important;transform:none!important}";
+    document.head.appendChild(st);
+  }
+  function go(){ fix(); setTimeout(fix, 400); setTimeout(fix, 1600); setTimeout(fix, 3500); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+  window.addEventListener("load", fix);
+  if (window.MutationObserver){
+    var pr = document.querySelector(".prose");
+    if (pr) new MutationObserver(function(){ var r = pr.querySelector(":scope > .poem-row"); if (r && (r.querySelector(".end-doodle") || (pr.querySelector(":scope > .end-doodle.kend-centre") && r.nextSibling !== pr.querySelector(":scope > .end-doodle.kend-centre")))) fix(); }).observe(pr, {childList: true});
+  }
+})();
+
+/* v202: the sitewide film player lives in kafka-player.js (also loaded by kafka-playlists.js on Watch & Listen) */
+(function(){
+  if (window.KPlayer || document.getElementById("kpx-js")) return;
+  var me = document.currentScript && document.currentScript.src;
+  var base = me ? me.replace(/[^\/]*$/, "") : "https://assets.kafka.blog/";
+  var sc = document.createElement("script"); sc.id = "kpx-js"; sc.async = true;
+  sc.src = base + "kafka-player.js?v=1";
+  document.head.appendChild(sc);
 })();
