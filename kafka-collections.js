@@ -769,10 +769,19 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
       return r;
     }
     function tiles(){return [].filter.call(s.children,function(c){return !c.classList.contains('k5-more')&&getComputedStyle(c).display!=='none'})}
-    function upd(){
-      var ts=tiles(),n=ts.length;if(!n)return;if(s.getAttribute('data-n')!==String(n))s.setAttribute('data-n',n);[].forEach.call(s.querySelectorAll('.kx-last'),function(e){e.classList.remove('kx-last')});ts[n-1].classList.add('kx-last');
+    /* v43 (speed): the fit below takes every tile's layout apart and rebuilds it, which makes the browser restyle the whole
+       page. It used to run every 0.7 s, on every scroll and on every click. Now it runs only when something that changes its
+       result has changed: the visible tiles, the block's width or classes, the screen width, tile content (watched below) or
+       an image/font finishing loading. Scrolling only moves the counter and progress line. Same result, far less work. */
+    var dirty=1,sig='',fr0=0;
+    try{new MutationObserver(function(){dirty=1}).observe(s,{childList:true,subtree:true,characterData:true})}catch(e){}
+    s.addEventListener('load',function(){dirty=1},true);
+    try{document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',function(){dirty=1})}catch(e){}
+    function upd(e){
+      var ts=tiles(),n=ts.length;if(!n)return;if(s.getAttribute('data-n')!==String(n))s.setAttribute('data-n',n);var last=ts[n-1];[].forEach.call(s.querySelectorAll('.kx-last'),function(e){if(e!==last)e.classList.remove('kx-last')});if(!last.classList.contains('kx-last'))last.classList.add('kx-last');
       var ph=matchMedia('(max-width:640px)').matches,kxl=s.classList.contains('kxl');
-      var fr=fit(s,ts);
+      var fr,sg=e&&e.type==='scroll'?sig:[n,ts.map(function(t){return [].indexOf.call(s.children,t)}).join(','),s.clientWidth,window.innerWidth,s.className,s.getAttribute('data-lead'),ph].join('|');
+      if(dirty||sg!==sig){dirty=0;sig=sg;fr=fr0=fit(s,ts)}else fr=fr0;
       var over=s.scrollWidth>s.clientWidth+4;
       d.classList.toggle('kb-flat',!over);
       if(!over){N.textContent=n+(n===1?' post':' posts');return}
