@@ -1157,3 +1157,22 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
  all();window.addEventListener('load',all);[500,1500,3000,6000].forEach(function(t){setTimeout(all,t)});
  try{var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(all,200)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
+
+/* v127: the series tiles at the foot of every page (Archive & Series) get the same hover panel as the other tiles: what the series is, how many pieces, and a way in */
+(function(){
+ var ne=document.documentElement.lang==='ne',cache={};
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+ function about(href){
+  if(!/^\/p\//.test(href))return Promise.resolve('');
+  return cache[href]||(cache[href]=fetch(href).then(function(r){return r.text()}).then(function(h){var m=/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)/i.exec(h)||/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i.exec(h);var t=document.createElement('textarea');t.innerHTML=m?m[1]:'';var s=t.value.replace(/\s+/g,' ').trim();if(s.length>200){var c=s.slice(0,200);var i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '));s=i>90?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'}return s}).catch(function(){return ''}))}
+ function run(){
+  [].forEach.call(document.querySelectorAll('a.kser-row'),function(a){
+   if(a.querySelector(':scope>.kx-pn')||a.getAttribute('data-kpn'))return;a.setAttribute('data-kpn','1');
+   var nm=a.querySelector('.nm'),cnt=a.querySelector('.cnt'),n=cnt&&cnt.getAttribute('data-n');
+   about(a.getAttribute('href')).then(function(s){
+    var p=document.createElement('div');p.className='kx-pn';
+    p.innerHTML='<b>'+(ne?'यो शृङ्खलामा':'In this series')+(n?' · '+esc(n)+(ne?' रचना':' pieces'):'')+'</b><p>'+esc(s||(nm?nm.textContent.trim():''))+'</p><span class="kx-go">'+(ne?'सबै हेर्नुहोस् ›':'See the series ›')+'</span>';
+    a.appendChild(p);a.classList.add('kx-host');a.style.setProperty('overflow','hidden','important')})})}
+  run();document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);[1500,4000].forEach(function(t){setTimeout(run,t)});
+  document.addEventListener('click',function(e){if(!matchMedia('(hover:none)').matches)return;var h=e.target.closest&&e.target.closest('a.kser-row.kx-host');[].forEach.call(document.querySelectorAll('.kser-row.kx-open'),function(x){if(x!==h)x.classList.remove('kx-open')});if(h&&!h.classList.contains('kx-open')){e.preventDefault();h.classList.add('kx-open')}},true);
+})();
