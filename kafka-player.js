@@ -1,4 +1,4 @@
-/* kafka-player.js v2 (2026-11-28; v2 adds the phone sound player for background play): sitewide film player, for every <video controls> on the site (post films, the owner's songs,
+/* kafka-player.js v3 (v2: phone sound player for background play; v3: turning the phone sideways fills the screen with the film on screen, and full screen no longer locks the orientation): sitewide film player, for every <video controls> on the site (post films, the owner's songs,
    Watch & Listen). Adds three buttons on the picture:
    - Full screen: whole screen, turned to the film's own shape (landscape for wide films) where the phone allows it.
      iPhone Safari cannot put a page element in full screen, so there the film fills the window instead.
@@ -109,7 +109,8 @@
       var req = host.requestFullscreen || host.webkitRequestFullscreen;
       if (req){
         var r; try { r = req.call(host); } catch(e){ r = null; }
-        if (r && r.then) r.then(function(){ lock(shapeOf(v)).catch(noop); }).catch(function(){ openOwn(false); });
+        /* v3: no orientation lock here, so turning the phone keeps working (the Rotate button is the one that locks) */
+        if (r && r.then) r.then(noop).catch(function(){ openOwn(false); });
         else setTimeout(function(){ if (!fsEl()) openOwn(false); }, 300);
       } else openOwn(false);
     });
@@ -257,18 +258,32 @@
   });
   /* a phone turned sideways while a film plays: fill the screen with it; turned back: return to the post */
   var rt;
+  function mostVisible(){
+    var best = null, bestV = 0;
+    players.forEach(function(Q){
+      if (Q.host.classList.contains("kpx-full")) return;
+      var r = Q.host.getBoundingClientRect(), vh = window.innerHeight || 1;
+      var vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.max(1, r.height);
+      if (vis > bestV){ bestV = vis; best = Q; }
+    });
+    /* only a film the reader has started: turning the phone while reading must not throw a film over the poem */
+    return (best && bestV >= 0.5 && best.v.currentTime > 0 && !best.v.ended) ? best : null;
+  }
   function onTurn(){
     clearTimeout(rt);
     rt = setTimeout(function(){
       if (!isPhone()) return;
-      var P = current;
       if (isLandscape()){
-        if (!P || P.v.paused || fsEl() || document.pictureInPictureElement || P.host.classList.contains("kpx-full")) return;
+        if (fsEl() || document.pictureInPictureElement) return;
+        if (players.some(function(Q){ return Q.host.classList.contains("kpx-full"); })) return;
+        /* the film that is playing, else the one most of which is on screen */
+        var P = (current && !current.v.paused) ? current : mostVisible();
+        if (!P) return;
         P.auto = true; P.openOwn(false);
       } else {
         players.forEach(function(Q){ if (Q.auto) Q.closeOwn(); });
       }
-    }, 250);
+    }, 200);
   }
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", onTurn);
   else window.addEventListener("orientationchange", onTurn);

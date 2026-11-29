@@ -252,8 +252,8 @@ window.kTiny=window.kTiny||function(u,n){
     var root=art||document.querySelector('.widget.Blog'), bar=root.querySelector('.kord');
     if(!bar&&host){
       bar=document.createElement('div'); bar.className='kord'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Order');
-      var L=series?[['rev','Latest part first'],['base','Part 1 first']]:[['base','Newest first'],['rev','Oldest first']];
-      L.forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-dir',x[0]);b.textContent=x[1];b.addEventListener('click',function(){try{localStorage.setItem(key,x[0])}catch(e){}order()});bar.appendChild(b)});
+      var L=series?[['rev','New','Latest part first'],['base','Old','Part 1 first']]:[['base','New','Newest first'],['rev','Old','Oldest first']];
+      L.forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-dir',x[0]);b.textContent=x[1];b.title=x[2];b.setAttribute('aria-label',x[2]);b.addEventListener('click',function(){try{localStorage.setItem(key,x[0])}catch(e){}order()});bar.appendChild(b)});
       if(host.classList.contains('kser-tabs')||host.tagName==='OL')host.parentNode.insertBefore(bar,host); else host.insertAdjacentElement('afterend',bar);
     }
     if(bar)[].forEach.call(bar.children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-dir')===dir?'true':'false')});
@@ -1022,7 +1022,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
   [].forEach.call(document.querySelectorAll('.klsw>button'),function(b){b.classList.toggle('on',b.getAttribute('data-m')===mode);b.setAttribute('aria-pressed',b.getAttribute('data-m')===mode?'true':'false')})}
  function sw(){var ord=document.querySelector('.kord');if(!ord||document.querySelector('.klsw'))return;var w=document.createElement('div');w.className='kctl';ord.parentNode.insertBefore(w,ord);w.appendChild(ord);
   var s=document.createElement('div');s.className='klsw';s.setAttribute('role','group');s.setAttribute('aria-label','Language');
-  [['all','All'],['ne','\u0928\u0947\u092a\u093e\u0932\u0940'],['en','English']].forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-m',x[0]);b.textContent=x[1];b.addEventListener('click',function(){mode=x[0];try{sessionStorage.setItem('klsw',mode)}catch(e){}apply()});s.appendChild(b)});w.appendChild(s);apply()}
+  [['all','All'],['ne','\u0928\u0947\u092a\u093e\u0932\u0940'],['en','English']].forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-m',x[0]);b.textContent=x[1];b.title=x[2];b.setAttribute('aria-label',x[2]);b.addEventListener('click',function(){mode=x[0];try{sessionStorage.setItem('klsw',mode)}catch(e){}apply()});s.appendChild(b)});w.appendChild(s);apply()}
  function run(){chips();sw();apply()}
  var tm;function sc(){clearTimeout(tm);tm=setTimeout(run,150)}
  run();[400,1200,2500,5000].forEach(function(x){setTimeout(run,x)});
@@ -1067,7 +1067,7 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
  function one(){var sw=document.querySelectorAll('.klsw');if(!sw.length)return;
   var it=document.querySelectorAll('.kser-items>li,.kxs3>.kx-tile');if(!it.length)return;
   var ne=0,en=0;for(var i=0;i<it.length;i++){isNe(it[i])?ne++:en++}
-  var ko=document.querySelector('.kord');var single=!(ne&&en)||(ko&&/part/i.test(ko.textContent||''))||!!document.querySelector('.kchips');
+  var ko=document.querySelector('.kord');var single=!(ne&&en)||(ko&&/part/i.test(ko.textContent||''))||!!document.querySelector('.kchips')||!!document.querySelector('.kf-lang');/* v125: series pages carry their own .kf-lang switch; keep .klsw hidden so the two scripts stop flipping it (44px jump every few seconds) */
   for(var j=0;j<sw.length;j++){sw[j].style.setProperty('display',single?'none':'','important');var c=sw[j].closest('.kctl');if(c)c.classList.toggle('kctl-one',single)}
   if(single){for(var k=0;k<it.length;k++)it[k].classList.remove('klsw-off');try{sessionStorage.removeItem('klsw')}catch(e){}}}
  var t;function s(){clearTimeout(t);t=setTimeout(one,120)}
@@ -1119,13 +1119,15 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
 /* v120 every button group is justified: order, language and part switches span the full width with equal buttons (phone and tablet) */
 (function(){
  function P(e,o){for(var k in o)e.style.setProperty(k,o[k],'important')}
+ /* v126: Newest/Oldest and the language switch share one compact row, on every screen. They used to be stretched full width (and the language chips on a second row), which felt elongated. */
  function go(){
-  if(!matchMedia('(max-width:1100px)').matches)return;
   try{
-   var c=document.querySelectorAll('.kctl');for(var i=0;i<c.length;i++)P(c[i],{display:'grid','grid-template-columns':'minmax(0,1fr)',gap:'8px',width:'100%'});
-   var g=document.querySelectorAll('.kord,.klsw');
-   for(var j=0;j<g.length;j++){/* v122: a switch another script has hidden (one language only) stays hidden. Forcing it back to flex every 3 s made it flash and pushed the tiles down 44px, then back up, which is the phone flicker */ if(getComputedStyle(g[j]).display==='none')continue;P(g[j],{display:'flex',width:'100%','box-sizing':'border-box','margin-left':'0','margin-right':'0'});
-    for(var k=0;k<g[j].children.length;k++)P(g[j].children[k],{flex:'1 1 0','min-width':'0','text-align':'center','justify-content':'center','white-space':'nowrap','padding-left':'6px','padding-right':'6px'})}
+   var c=document.querySelectorAll('.kctl');
+   for(var i=0;i<c.length;i++){var lf=c[i].nextElementSibling;if(lf&&lf.classList.contains('kf-lang'))c[i].appendChild(lf);
+    P(c[i],{display:'flex','flex-wrap':'nowrap','align-items':'center','justify-content':'space-between',gap:'6px',width:'100%',margin:'0 0 10px'})}
+   var g=document.querySelectorAll('.kctl .kord,.kctl .klsw,.kctl .kf-lang');
+   for(var j=0;j<g.length;j++){/* v122: a switch another script has hidden (one language only) stays hidden. Forcing it back to flex every 3 s made it flash and pushed the tiles down 44px, then back up, which is the phone flicker */ if(getComputedStyle(g[j]).display==='none')continue;P(g[j],{display:'flex',width:'auto',flex:'0 1 auto','box-sizing':'border-box',margin:'0',gap:'4px'});
+    for(var k=0;k<g[j].children.length;k++)P(g[j].children[k],{flex:'0 0 auto','min-width':'0','text-align':'center','justify-content':'center','white-space':'nowrap',padding:'6px 9px','font-size':'11.5px','line-height':'1.1'})}
   }catch(e){}
  }
  go();document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',go);[500,1500,3000,6000].forEach(function(t){setTimeout(go,t)});
@@ -1144,12 +1146,80 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
  function one(p){
   var h=p.parentElement;if(!h||!h.classList.contains('kx-host'))return;
   var bg=bgOf(h);
-  P(p,{background:'linear-gradient(rgba(26,18,14,.5),rgba(26,18,14,.64))'+(bg?','+bg+' center/cover no-repeat':'')+',#3a2f28','justify-content':'center','align-items':'center','text-align':'center',padding:'10px 14px','-webkit-backdrop-filter':'none','backdrop-filter':'none','box-shadow':'none',color:'#fff'});
+  P(p,{background:'#2a211c',isolation:'isolate',overflow:'hidden','justify-content':'center','align-items':'center','text-align':'center',padding:'10px 14px','-webkit-backdrop-filter':'none','backdrop-filter':'none','box-shadow':'none',color:'#fff'});
   var b=p.querySelector('b');if(b)P(b,{color:'#ffd9a0','text-align':'center'});
   var t=p.querySelectorAll('p');for(var i=0;i<t.length;i++)P(t[i],{color:'#fff','text-align':'center','font-size':'var(--fs,13px)','line-height':'1.45','-webkit-line-clamp':'var(--ln,4)'});
-  var g=p.querySelector('.kx-go');if(g){if(h.closest('.kxt,.kser-items'))P(g,{display:'none'});else P(g,{position:'static','align-self':'center','margin-top':'6px',color:'#fff','border-color':'#fff'})}
+  var g=p.querySelector('.kx-go');if(g){if(h.closest('.kxt,.kser-items,.kser-row'))P(g,{display:'none'});else P(g,{position:'static','align-self':'center','margin-top':'6px',color:'#fff','border-color':'#fff'})}
  }
+ /* v125: the picture sits behind the panel blurred and darkened (covers with small print used to show through the words), with a gold hairline frame and a rule under the label */
+ if(!document.getElementById('kx-pn-css')){var st=document.createElement('style');st.id='kx-pn-css';st.textContent='.kx-host>.kx-pn::before{content:"";position:absolute;inset:-16px;z-index:-2;background:var(--pbg,none) center/cover no-repeat;filter:blur(10px) brightness(.5) saturate(1.15);transform:scale(1.05)}.kx-host>.kx-pn::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(rgba(18,12,10,.5),rgba(18,12,10,.72));box-shadow:inset 0 0 0 1px rgba(255,217,160,.3)}.kx-host>.kx-pn>b::before,.kx-host>.kx-pn>b::after{content:"";display:inline-block;width:12px;height:1px;background:rgba(255,217,160,.65);vertical-align:middle;margin:0 6px 2px}.kx-host>.kx-pn>p{text-shadow:0 1px 3px rgba(0,0,0,.65)}';document.head.appendChild(st)}
  function all(){try{var a=document.querySelectorAll('.kx-host>.kx-pn');for(var i=0;i<a.length;i++)one(a[i])}catch(e){}}
  all();window.addEventListener('load',all);[500,1500,3000,6000].forEach(function(t){setTimeout(all,t)});
  try{var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(all,200)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})();
+
+/* v127: the series tiles at the foot of every page (Archive & Series) get the same hover panel as the other tiles: what the series is, how many pieces, and a way in */
+(function(){
+ var ne=document.documentElement.lang==='ne',cache={};
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+ function about(href){
+  if(!/^\/p\//.test(href))return Promise.resolve('');
+  return cache[href]||(cache[href]=fetch(href).then(function(r){return r.text()}).then(function(h){var m=/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)/i.exec(h)||/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i.exec(h);var t=document.createElement('textarea');t.innerHTML=m?m[1]:'';var s=t.value.replace(/\s+/g,' ').trim();if(s.length>200){var c=s.slice(0,200);var i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '));s=i>90?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'}return s}).catch(function(){return ''}))}
+ function run(){
+  [].forEach.call(document.querySelectorAll('a.kser-row'),function(a){
+   if(a.querySelector(':scope>.kx-pn')||a.getAttribute('data-kpn'))return;a.setAttribute('data-kpn','1');
+   var nm=a.querySelector('.nm'),cnt=a.querySelector('.cnt'),n=cnt&&cnt.getAttribute('data-n');
+   about(a.getAttribute('href')).then(function(s){
+    var p=document.createElement('div');p.className='kx-pn';
+    p.innerHTML='<b>'+(ne?'यो शृङ्खलामा':'In this series')+(n?' · '+esc(n)+(ne?' रचना':' pieces'):'')+'</b><p>'+esc(s||(nm?nm.textContent.trim():''))+'</p><span class="kx-go">'+(ne?'सबै हेर्नुहोस् ›':'See the series ›')+'</span>';
+    a.appendChild(p);a.classList.add('kx-host')})})}
+  run();document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);[1500,4000].forEach(function(t){setTimeout(run,t)});
+  document.addEventListener('click',function(e){if(!matchMedia('(hover:none)').matches)return;var h=e.target.closest&&e.target.closest('a.kser-row.kx-host');[].forEach.call(document.querySelectorAll('.kser-row.kx-open'),function(x){if(x!==h)x.classList.remove('kx-open')});if(h&&!h.classList.contains('kx-open')){e.preventDefault();h.classList.add('kx-open')}},true);
+})();
+
+/* v131: the end of every post and page: one divider, three doodles (left, middle, right) joined by a hairline. The icons follow the content: the post's category, or the page itself (books, movies, songs, photos, series). The middle one is the page's own header doodle when it has one. */
+(function(){
+  var SETS={poetry:['poetry','moon-branch','bird-line'],'nepali literature':['stories','nepali','book'],history:['history','academia','thread'],science:['science','stem','bee'],letters:['letters','hand-pen','words'],stories:['stories','book','tea'],monologues:['words','cup-steam','light'],musings:['words','cup-steam','light'],ramblings:['words','cup-steam','light'],music:['songs','bird','moon'],articles:['reader','words','book'],kathmandu:['home','sunflower','bird-line'],english:['english','book','reader']};
+  var PAGES={'/p/books.html':['book','books','reader'],'/p/movies.html':['eye','movies','light'],'/p/songs.html':['songs','bird-line','moon'],'/p/photos.html':['photographs','photos','eye'],'/p/series.html':['archive','series','reader'],'/p/watch-and-listen.html':['songs','movies','songs'],'/p/stories.html':['book','stories','tea'],'/p/nepali-kavita.html':['moon-branch','poetry','bird-line']};
+  var DEF=['lotus','bird-line','sunflower'];
+  function css(){if(document.getElementById('kend3-css'))return;var s=document.createElement('style');s.id='kend3-css';
+   s.textContent='.kend3{display:flex!important;align-items:center;justify-content:space-between;gap:14px;width:100%;box-sizing:border-box;margin:30px 0 14px!important;padding:0 2px;clear:both}.kend3 img{display:block;height:46px;width:auto;max-width:90px;object-fit:contain;flex:none;opacity:.92}.kend3 img.m{height:58px;max-width:110px}.kend3 i{flex:1 1 0;min-width:16px;height:1px;background:linear-gradient(90deg,rgba(150,110,100,0),rgba(150,110,100,.4),rgba(150,110,100,0))}.prose>.end-doodle,.post-body>.end-doodle,.kend3-on .end-doodle{display:none!important}@media(max-width:560px){.kend3 img{height:38px;max-width:70px}.kend3 img.m{height:46px}}';
+   document.head.appendChild(s)}
+  function pick(cat){var p=location.pathname.replace(/\/+$/,'');if(PAGES[p])return PAGES[p];var c=String(cat||'').toLowerCase();for(var k in SETS)if(c.indexOf(k)>=0)return SETS[k];return DEF}
+  function build(cat){
+   if(document.querySelector('.kend3'))return;
+   var kv=document.getElementById('kview');var view=kv&&kv.getAttribute('data-view');if(view==='home'||!view)return;
+   var main=document.querySelector('.with-side>main.main')||document.querySelector('main.main');if(!main)return;
+   var D=window.KAFKA_DOODLES||{};var set=pick(cat),hd=document.querySelector('.title-doodle');
+   var srcs=set.map(function(k){return D[k]}).filter(Boolean);if(srcs.length<3){if(!window.KAFKA_DOODLES)return;while(srcs.length<3&&Object.keys(D).length)srcs.push(D[Object.keys(D)[srcs.length]])}
+   if(hd&&hd.src&&hd.src.indexOf('data:')===0)srcs[1]=hd.src;
+   var row=document.createElement('div');row.className='kend3';row.setAttribute('aria-hidden','true');
+   row.innerHTML='<img alt="" src="'+srcs[0]+'"><i></i><img class="m" alt="" src="'+srcs[1]+'"><i></i><img alt="" src="'+srcs[2]+'">';
+   var prose=main.querySelector('.prose');css();document.documentElement.classList.add('kend3-on');
+   if(prose&&prose.parentNode)prose.parentNode.insertBefore(row,prose.nextSibling);else{var pn=main.querySelector('.postnav');if(pn)main.insertBefore(row,pn);else main.appendChild(row)}
+  }
+  function run(){var p=location.pathname;var get=window.__kxFeed?window.__kxFeed():null;if(get&&get.then)get.then(function(m){build(m&&m['cat:'+p])},function(){build('')});else build('')}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  setTimeout(run,1800);setTimeout(run,4500);
+})();
+
+
+/* v132: shelves fill themselves: a short shelf is a wrapping grid, and whatever row ends up half empty gets its last card widened; a long (two-row scrolling) shelf with an odd count lets its last card take both rows */
+(function(){
+  function fit(){
+    try{
+      [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip'),function(st){
+        var k=[].filter.call(st.children,function(c){return c.classList.contains('kafka-item')}),n=k.length;if(!n)return;
+        k.forEach(function(c){c.style.removeProperty('grid-column');c.style.removeProperty('grid-row')});
+        var cs=getComputedStyle(st);if(cs.display!=='grid')return;
+        var last=k[n-1];
+        if((cs.gridAutoFlow||'').indexOf('column')>=0){var rows=cs.gridTemplateRows.split(' ').length;if(rows>1&&n%rows)last.style.setProperty('grid-row','span '+(rows-(n%rows)+1),'important');return}
+        var cols=cs.gridTemplateColumns.split(' ').filter(Boolean).length;if(cols<2)return;
+        var rem=n%cols;if(rem)last.style.setProperty('grid-column','span '+(cols-rem+1),'important');
+      });
+    }catch(e){}
+  }
+  fit();document.addEventListener('DOMContentLoaded',fit);window.addEventListener('load',fit);[600,1800,4000].forEach(function(t){setTimeout(fit,t)});
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,150)});
+  try{var mt;new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(fit,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
