@@ -252,8 +252,8 @@ window.kTiny=window.kTiny||function(u,n){
     var root=art||document.querySelector('.widget.Blog'), bar=root.querySelector('.kord');
     if(!bar&&host){
       bar=document.createElement('div'); bar.className='kord'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Order');
-      var L=series?[['rev','Latest part first'],['base','Part 1 first']]:[['base','Newest first'],['rev','Oldest first']];
-      L.forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-dir',x[0]);b.textContent=x[1];b.addEventListener('click',function(){try{localStorage.setItem(key,x[0])}catch(e){}order()});bar.appendChild(b)});
+      var L=series?[['rev','New','Latest part first'],['base','Old','Part 1 first']]:[['base','New','Newest first'],['rev','Old','Oldest first']];
+      L.forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-dir',x[0]);b.textContent=x[1];b.title=x[2];b.setAttribute('aria-label',x[2]);b.addEventListener('click',function(){try{localStorage.setItem(key,x[0])}catch(e){}order()});bar.appendChild(b)});
       if(host.classList.contains('kser-tabs')||host.tagName==='OL')host.parentNode.insertBefore(bar,host); else host.insertAdjacentElement('afterend',bar);
     }
     if(bar)[].forEach.call(bar.children,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-dir')===dir?'true':'false')});
@@ -1022,7 +1022,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
   [].forEach.call(document.querySelectorAll('.klsw>button'),function(b){b.classList.toggle('on',b.getAttribute('data-m')===mode);b.setAttribute('aria-pressed',b.getAttribute('data-m')===mode?'true':'false')})}
  function sw(){var ord=document.querySelector('.kord');if(!ord||document.querySelector('.klsw'))return;var w=document.createElement('div');w.className='kctl';ord.parentNode.insertBefore(w,ord);w.appendChild(ord);
   var s=document.createElement('div');s.className='klsw';s.setAttribute('role','group');s.setAttribute('aria-label','Language');
-  [['all','All'],['ne','\u0928\u0947\u092a\u093e\u0932\u0940'],['en','English']].forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-m',x[0]);b.textContent=x[1];b.addEventListener('click',function(){mode=x[0];try{sessionStorage.setItem('klsw',mode)}catch(e){}apply()});s.appendChild(b)});w.appendChild(s);apply()}
+  [['all','All'],['ne','\u0928\u0947\u092a\u093e\u0932\u0940'],['en','English']].forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-m',x[0]);b.textContent=x[1];b.title=x[2];b.setAttribute('aria-label',x[2]);b.addEventListener('click',function(){mode=x[0];try{sessionStorage.setItem('klsw',mode)}catch(e){}apply()});s.appendChild(b)});w.appendChild(s);apply()}
  function run(){chips();sw();apply()}
  var tm;function sc(){clearTimeout(tm);tm=setTimeout(run,150)}
  run();[400,1200,2500,5000].forEach(function(x){setTimeout(run,x)});
