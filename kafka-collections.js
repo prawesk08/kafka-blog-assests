@@ -1202,3 +1202,24 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
   setTimeout(run,1800);setTimeout(run,4500);
 })();
+
+
+/* v132: shelves fill themselves: a short shelf is a wrapping grid, and whatever row ends up half empty gets its last card widened; a long (two-row scrolling) shelf with an odd count lets its last card take both rows */
+(function(){
+  function fit(){
+    try{
+      [].forEach.call(document.querySelectorAll('.kafka-list .kshelf-strip'),function(st){
+        var k=[].filter.call(st.children,function(c){return c.classList.contains('kafka-item')}),n=k.length;if(!n)return;
+        k.forEach(function(c){c.style.removeProperty('grid-column');c.style.removeProperty('grid-row')});
+        var cs=getComputedStyle(st);if(cs.display!=='grid')return;
+        var last=k[n-1];
+        if((cs.gridAutoFlow||'').indexOf('column')>=0){var rows=cs.gridTemplateRows.split(' ').length;if(rows>1&&n%rows)last.style.setProperty('grid-row','span '+(rows-(n%rows)+1),'important');return}
+        var cols=cs.gridTemplateColumns.split(' ').filter(Boolean).length;if(cols<2)return;
+        var rem=n%cols;if(rem)last.style.setProperty('grid-column','span '+(cols-rem+1),'important');
+      });
+    }catch(e){}
+  }
+  fit();document.addEventListener('DOMContentLoaded',fit);window.addEventListener('load',fit);[600,1800,4000].forEach(function(t){setTimeout(fit,t)});
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,150)});
+  try{var mt;new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(fit,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})();
