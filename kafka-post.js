@@ -1679,6 +1679,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       /* v204: no film description under the film (it stays in the page data for search engines); a divider sets the film apart from the post */
       "figure.kvid-wrap .kvid-meta .kvid-cap,figure.kvid-wrap .kvid-meta .kvid-more{display:none!important}",
       ".prose>.kvid-wrap.kvid-top{margin-bottom:14px!important}",
+      ".kvid-toast:empty{display:none}",
       ".kvid-sep{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 22px;height:12px}",
       ".kvid-sep::before,.kvid-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,102,91,0),rgba(168,102,91,.55))}",
       ".kvid-sep::after{background:linear-gradient(270deg,rgba(168,102,91,0),rgba(168,102,91,.55))}",
