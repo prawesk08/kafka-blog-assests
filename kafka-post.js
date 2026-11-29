@@ -1582,7 +1582,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
      top of the post, and the old embed of the same file in the post body is removed. Files live in assets/films/. */
   var OWN_FILMS = {
     "/2026/04/the-name-i-once-wore.html": {
-      slug: "the-name-i-once-wore-song", kind: "song", type: "poem", lang: "en", place: "top", ratio: "1 / 1",
+      slug: "the-name-i-once-wore-song", kind: "song", type: "poem", lang: "en", place: "top", ratio: "16 / 9",
       src: "https://assets.kafka.blog/films/the-name-i-once-wore.mp4?v=1",
       poster: "https://assets.kafka.blog/films/the-name-i-once-wore.jpg?v=1",
       title: "The Name I Once Wore (original song) | Basava",
@@ -1674,7 +1674,8 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       "@media (max-width:640px){.kpl-col .kvid-hold-meta{min-height:288px}}",
       /* v202: the owner's own song/film, centred at the top of the whole post */
       ".prose>.kvid-wrap.kvid-top{width:100%!important;max-width:720px!important;margin:4px auto 22px!important;display:block}",
-      ".prose>.kvid-wrap.kvid-top.kvid-square{max-width:440px!important}",
+      ".kvid-square .kvid-stage::before{content:'';position:absolute;inset:-24px;background:var(--kposter,none) center/cover no-repeat;filter:blur(22px) brightness(.55) saturate(1.2)}",
+      ".kvid-square .kvid-stage video{position:relative;z-index:1;background:transparent}",
       ".prose>.kvid-wrap.kvid-top .kvid-meta{padding:11px 14px 12px}",
       /* v204: no film description under the film (it stays in the page data for search engines); a divider sets the film apart from the post */
       "figure.kvid-wrap .kvid-meta .kvid-cap,figure.kvid-wrap .kvid-meta .kvid-more{display:none!important}",
@@ -1690,7 +1691,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       ".kvid-ov:hover,.kvid-ov:focus-visible{opacity:1;background:rgba(0,0,0,.78)}",
       ".kvid-ov.kvid-ov-sp{background:rgba(29,185,84,.9)}.kvid-ov.kvid-ov-sp:hover{background:#17a34a}",
       ".kvid-ov svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
-      ".kvid-wrap.kvid-square .kvid-stage{aspect-ratio:1/1}",
+      ".kvid-wrap.kvid-square .kvid-stage{aspect-ratio:16/9}",
       ".kvid-wrap.kvid-square .kvid-stage video{object-fit:contain}",
       ".kvid-top.kvid-hold .kvid-hold-meta{min-height:84px}",
       "@media (max-width:640px){.prose>.kvid-wrap.kvid-top{max-width:100%!important;margin:2px auto 18px!important}}"
@@ -1844,7 +1845,8 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     }, true);
 
     var stage = fig.querySelector(".kvid-stage");
-    if (item.ratio){ stage.style.aspectRatio = item.ratio; fig.classList.add("kvid-square"); }
+    /* a square cover in a wide box: the cover keeps its shape in the middle, its own blurred colours fill the sides */
+    if (item.ratio){ stage.style.aspectRatio = item.ratio; fig.classList.add("kvid-square"); if (item.poster) stage.style.setProperty("--kposter", 'url("' + String(item.poster).replace(/"/g, "%22") + '")'); }
     fig.classList.add("kvid-top");
     /* v202: full screen, rotate, mini player and background play come from the sitewide player (KPlayer, end of file) */
     if (window.KPlayer) window.KPlayer.enhance(vid);
