@@ -1676,9 +1676,22 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       ".prose>.kvid-wrap.kvid-top{width:100%!important;max-width:720px!important;margin:4px auto 22px!important;display:block}",
       ".prose>.kvid-wrap.kvid-top.kvid-square{max-width:440px!important}",
       ".prose>.kvid-wrap.kvid-top .kvid-meta{padding:11px 14px 12px}",
+      /* v204: no film description under the film (it stays in the page data for search engines); a divider sets the film apart from the post */
+      "figure.kvid-wrap .kvid-meta .kvid-cap,figure.kvid-wrap .kvid-meta .kvid-more{display:none!important}",
+      ".prose>.kvid-wrap.kvid-top{margin-bottom:14px!important}",
+      ".kvid-sep{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 22px;height:12px}",
+      ".kvid-sep::before,.kvid-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,102,91,0),rgba(168,102,91,.55))}",
+      ".kvid-sep::after{background:linear-gradient(270deg,rgba(168,102,91,0),rgba(168,102,91,.55))}",
+      ".kvid-sep span{width:7px;height:7px;transform:rotate(45deg);background:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.22);flex:0 0 auto}",
+      ".kvid-ovl{position:absolute;top:8px;left:8px;z-index:5;display:flex;gap:6px;transition:opacity .25s}",
+      ".kpx-idle .kvid-ovl{opacity:0;pointer-events:none}",
+      ".kvid-ov{appearance:none;border:0;margin:0;padding:0;width:34px;height:34px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.9;text-decoration:none!important}",
+      ".kvid-ov:hover,.kvid-ov:focus-visible{opacity:1;background:rgba(0,0,0,.78)}",
+      ".kvid-ov.kvid-ov-sp{background:rgba(29,185,84,.9)}.kvid-ov.kvid-ov-sp:hover{background:#17a34a}",
+      ".kvid-ov svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
       ".kvid-wrap.kvid-square .kvid-stage{aspect-ratio:1/1}",
       ".kvid-wrap.kvid-square .kvid-stage video{object-fit:contain}",
-      ".kvid-top.kvid-hold .kvid-hold-meta{min-height:96px}",
+      ".kvid-top.kvid-hold .kvid-hold-meta{min-height:84px}",
       "@media (max-width:640px){.prose>.kvid-wrap.kvid-top{max-width:100%!important;margin:2px auto 18px!important}}"
     ].join("");
     document.head.appendChild(st);
@@ -1764,6 +1777,9 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     var L = isNe
       ? {share: "सेयर गर्नुहोस्", copy: "लिङ्क कपी गर्नुहोस्", copied: "लिङ्क कपी भयो", wa: "WhatsApp", fb: "Facebook", x: "X", sp: item.spotify ? "Spotify मा सुन्नुहोस्" : "Spotify मा बासभका पोडकास्ट", fs: "पूर्ण स्क्रिनमा हेर्नुहोस्", about: "भिडियोबारे", lines: "मुख्य पंक्तिहरू", read: "लेख पढ्नुहोस्", listen: "Spotify मा सुन्नुहोस्", more: "अरू पढ्नुहोस्", blog: "Kafkaintherun बासभको द्विभाषिक (नेपाली/अंग्रेजी) ब्लग हो: कविता, कथा, चिठी र विज्ञान-इतिहासका लेख। kafka.blog मा पढ्नुहोस्, हेर्नुहोस्, सुन्नुहोस्।"}
       : {share: "Share", copy: "Copy link", copied: "Link copied", wa: "WhatsApp", fb: "Facebook", x: "X", sp: item.spotify ? "Listen on Spotify" : "Basava on Spotify", fs: "View full screen", about: "About this video", lines: "Top lines", read: "Read the article", listen: "Listen on Spotify", more: "More to read", blog: "Kafkaintherun is the bilingual (Nepali and English) blog of Basava (बासभ): poems, stories, letters and essays on science and history. Read, watch and listen at kafka.blog."};
+    L.shv = isNe ? "भिडियो सेयर गर्नुहोस्" : "Share this video";
+    L.prep = isNe ? "भिडियो तयार हुँदैछ…" : "Getting the video ready…";
+    L.again = isNe ? "तयार छ: फेरि सेयर थिच्नुहोस्" : "Ready: tap share again";
     if (item.kind === "song") L.about = isNe ? "गीतबारे" : "About this song";
     var spUrl = item.spotify || SPOTIFY[isNe ? "ne" : "en"];
     var eu = encodeURIComponent(shareUrl), et = encodeURIComponent(shareText);
@@ -1787,6 +1803,10 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 
     fig.innerHTML =
       '<div class="kvid-stage">' +
+        '<div class="kvid-ovl">' +
+          '<button type="button" class="kvid-ov kvid-ov-share" aria-label="' + esc(L.shv) + '" title="' + esc(L.shv) + '">' + IC.share + '</button>' +
+          '<a class="kvid-ov kvid-ov-sp" target="_blank" rel="noopener" href="' + esc(spUrl) + '" aria-label="' + esc(L.sp) + '" title="' + esc(L.sp) + '">' + IC.sp + '</a>' +
+        '</div>' +
         '<video controls playsinline autopictureinpicture x-webkit-airplay="allow" preload="metadata" poster="' + esc(item.poster) + '" aria-label="' + esc(item.alt) + '" title="' + esc(item.title) + '">' +
           '<source src="' + esc(item.src) + '" type="video/mp4"/>' +
         '</video>' +
@@ -1832,6 +1852,41 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     if (nat) nat.addEventListener("click", function(){
       navigator.share({title: item.title, text: shareText, url: shareUrl}).catch(function(){});
     });
+    /* v204: share the film itself (the file, with the post link in the message) where the phone or computer allows it;
+       otherwise share the link to this post. */
+    (function(){
+      var ovShare = fig.querySelector(".kvid-ov-share"), fileObj = null, busy = false;
+      if (!ovShare) return;
+      function say(t){ toast.textContent = t; setTimeout(function(){ if (toast.textContent === t) toast.textContent = ""; }, 3500); }
+      function linkShare(){
+        if (navigator.share) navigator.share({title: item.title, text: shareText, url: shareUrl}).catch(function(){});
+        else fig.querySelector(".kvid-copy").click();
+      }
+      function tryFile(){
+        var data = {files: [fileObj], title: item.title, text: shareText + "\n" + shareUrl};
+        if (!(navigator.canShare && navigator.canShare(data))) return linkShare();
+        navigator.share(data).catch(function(e){
+          if (e && e.name === "AbortError") return;
+          if (e && e.name === "NotAllowedError") { say(L.again); return; }
+          linkShare();
+        });
+      }
+      ovShare.addEventListener("click", function(){
+        if (!navigator.share) return fig.querySelector(".kvid-copy").click();
+        if (fileObj) return tryFile();
+        if (busy) return;
+        if (!(navigator.canShare && window.File)) return linkShare();
+        busy = true; say(L.prep);
+        fetch(item.src).then(function(r){
+          if (!r.ok) throw new Error("x");
+          var n = +r.headers.get("content-length") || 0; if (n > 90e6) throw new Error("big");
+          return r.blob();
+        }).then(function(b){
+          fileObj = new File([b], (item.slug || "film") + ".mp4", {type: "video/mp4"});
+          busy = false; toast.textContent = ""; tryFile();
+        }).catch(function(){ busy = false; toast.textContent = ""; linkShare(); });
+      });
+    })();
     fig.querySelector(".kvid-copy").addEventListener("click", function(){
       var full = shareText + " " + shareUrl;
       function done(){ toast.textContent = L.copied; setTimeout(function(){ toast.textContent = ""; }, 2200); }
@@ -1925,9 +1980,15 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     if (true){
       var prow = prose.querySelector(":scope > .poem-row");
       var ref = prow || prose.firstChild;
-      if (fig.parentNode === prose && fig.nextSibling === ref) return;
-      if (fig.parentNode === prose && !prow && prose.firstChild === fig) return;
-      prose.insertBefore(fig, ref);
+      var seated = (fig.parentNode === prose && (prow ? (fig.nextElementSibling && fig.nextElementSibling.classList.contains("kvid-sep") && fig.nextElementSibling.nextElementSibling === prow) : prose.firstChild === fig));
+      if (!seated){
+        if (fig.parentNode !== prose || fig.nextSibling !== ref) prose.insertBefore(fig, ref);
+        Array.prototype.forEach.call(prose.querySelectorAll(":scope > .kvid-sep"), function(x){ if (x.previousElementSibling !== fig && x.parentNode) x.parentNode.removeChild(x); });
+        if (!(fig.nextElementSibling && fig.nextElementSibling.classList.contains("kvid-sep"))){
+          var sep = document.createElement("div"); sep.className = "kvid-sep"; sep.setAttribute("aria-hidden", "true"); sep.innerHTML = "<span></span>";
+          fig.parentNode.insertBefore(sep, fig.nextSibling);
+        }
+      }
       return;
     }
     var isPoem = item.type === "poem" || prose.classList.contains("poem") || !!prose.querySelector(".poem-row, .verse");
@@ -2077,6 +2138,6 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
   var me = document.currentScript && document.currentScript.src;
   var base = me ? me.replace(/[^\/]*$/, "") : "https://assets.kafka.blog/";
   var sc = document.createElement("script"); sc.id = "kpx-js"; sc.async = true;
-  sc.src = base + "kafka-player.js?v=2";
+  sc.src = base + "kafka-player.js?v=3";
   document.head.appendChild(sc);
 })();
