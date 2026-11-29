@@ -1816,10 +1816,10 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       if (d && isFinite(vid.duration) && vid.duration > 0) d.textContent = " · " + fmtDur(vid.duration);
     });
     vid.addEventListener("play", function(){
-      Array.prototype.forEach.call(document.querySelectorAll("audio"), function(a){ try { if (!a.paused) a.pause(); } catch(e){} });
+      Array.prototype.forEach.call(document.querySelectorAll("audio:not(.kpx-sound)"), function(a){ try { if (!a.paused) a.pause(); } catch(e){} });
     });
     document.addEventListener("play", function(ev){
-      if (ev.target && ev.target.tagName === "AUDIO" && !vid.paused){ try { vid.pause(); } catch(e){} }
+      if (ev.target && ev.target.tagName === "AUDIO" && !ev.target.classList.contains("kpx-sound") && !vid.paused){ try { vid.pause(); } catch(e){} }
     }, true);
 
     var stage = fig.querySelector(".kvid-stage");
