@@ -15,7 +15,7 @@
     if (window.KPlayer || document.getElementById("kpx-js")) return;
     var me = document.currentScript && document.currentScript.src;
     var sc = document.createElement("script"); sc.id = "kpx-js"; sc.async = true;
-    sc.src = (me ? me.replace(/[^\/]*$/, "") : "https://assets.kafka.blog/") + "kafka-player.js?v=1";
+    sc.src = (me ? me.replace(/[^\/]*$/, "") : "https://assets.kafka.blog/") + "kafka-player.js?v=2";
     document.head.appendChild(sc);
   })();
 

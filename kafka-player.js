@@ -1,4 +1,4 @@
-/* kafka-player.js v1 (2026-11-28): sitewide film player, for every <video controls> on the site (post films, the owner's songs,
+/* kafka-player.js v2 (2026-11-28; v2 adds the phone sound player for background play): sitewide film player, for every <video controls> on the site (post films, the owner's songs,
    Watch & Listen). Adds three buttons on the picture:
    - Full screen: whole screen, turned to the film's own shape (landscape for wide films) where the phone allows it.
      iPhone Safari cannot put a page element in full screen, so there the film fills the window instead.
@@ -144,16 +144,81 @@
     ["pointerdown", "pointermove", "touchstart", "focusin"].forEach(function(n){ host.addEventListener(n, wake, {passive: true}); });
     v.addEventListener("pause", function(){ clearTimeout(idleT); host.classList.remove("kpx-idle"); });
 
-    /* background play */
-    v.addEventListener("play", function(){ current = P; P.userPaused = false; P.wasPlaying = true; wake(); setSession(P); });
-    v.addEventListener("pause", function(){
-      if (document.hidden && !v.ended && !P.userPaused && P.wasPlaying){
-        setTimeout(function(){ if (v.paused && !P.userPaused) v.play().catch(noop); }, 150);
-        return;
+    /* background play.
+       Phones (iPhone and Android) pause a <video> as soon as the screen locks or another app opens, and a page may not
+       start it again from the background. Audio is allowed to carry on. So on phones the film's sound plays through a
+       hidden <audio> of the same file, started by the same tap that starts the film, and the picture plays muted beside it.
+       Lock the screen and the sound keeps going (with lock-screen controls); come back and the picture catches up.
+       If the phone refuses the second player, the film just plays with its own sound, as before. */
+    var A = null;
+    P.mirrorOn = false;
+    function srcOf(){ var so = v.querySelector("source"); return v.currentSrc || (so && so.src) || v.getAttribute("src") || ""; }
+    function ensureA(){
+      var s = srcOf(); if (!s) return null;
+      if (!A){
+        A = document.createElement("audio"); A.preload = "auto"; A.setAttribute("playsinline", ""); A.className = "kpx-sound";
+        A.style.display = "none"; document.body.appendChild(A); P.A = A;
+        A.addEventListener("ended", function(){ P.mirrorOn = false; P.wasPlaying = false; if (!v.paused) v.pause(); });
+        A.addEventListener("pause", function(){
+          /* paused from the lock screen or by the phone: stop the picture too once the page is back */
+          if (P.mirrorOn && document.hidden) P.userPaused = true;
+        });
       }
-      if (!document.hidden) P.wasPlaying = false;
+      if (A.getAttribute("src") !== s){ A.setAttribute("src", s); }
+      return A;
+    }
+    /* iPhone lets a player make sound only if a tap started it once: the first tap on the film warms the sound player up */
+    function prime(){
+      if (P.primed || !isPhone() || !ensureA()) return;
+      P.primed = true;
+      A.muted = true;
+      var pr; try { pr = A.play(); } catch(e){ pr = null; }
+      function after(){ if (v.paused || !P.mirrorOn) A.pause(); A.muted = false; if (!v.paused && !P.mirrorOn) startMirror(); }
+      if (pr && pr.then) pr.then(after, function(){ A.muted = false; }); else after();
+    }
+    host.addEventListener("touchend", prime, {passive: true});
+    host.addEventListener("pointerup", prime, {passive: true});
+    function startMirror(){
+      if (!isPhone() || !ensureA()) return;
+      A.muted = false;
+      try { if (Math.abs(A.currentTime - v.currentTime) > 0.25) A.currentTime = v.currentTime; } catch(e){}
+      A.playbackRate = v.playbackRate || 1;
+      var pr; try { pr = A.play(); } catch(e){ pr = null; }
+      if (pr && pr.then) pr.then(function(){ P.mirrorOn = true; P.ownMute = !v.muted; v.muted = true; setSession(P); }).catch(function(){ P.mirrorOn = false; });
+    }
+    function stopMirror(){ if (A && !A.paused) A.pause(); }
+    P.time = function(){ return P.mirrorOn && A ? A.currentTime : v.currentTime; };
+
+    v.addEventListener("play", function(){
+      current = P; P.userPaused = false; P.wasPlaying = true; wake(); setSession(P);
+      if (!document.hidden && (!P.mirrorOn || (A && A.paused))) startMirror();
     });
-    v.addEventListener("ended", function(){ P.wasPlaying = false; });
+    v.addEventListener("pause", function(){
+      if (v.ended) return;
+      /* the phone pauses the picture when the screen locks; that is not the reader pressing pause */
+      setTimeout(function(){
+        if (!v.paused) return;
+        if (document.hidden){
+          if (!P.mirrorOn && P.wasPlaying && !P.userPaused) v.play().catch(noop);
+          return;
+        }
+        P.wasPlaying = false; stopMirror();
+      }, 350);
+    });
+    v.addEventListener("seeked", function(){ if (P.mirrorOn && A && !document.hidden){ try { A.currentTime = v.currentTime; } catch(e){} } });
+    v.addEventListener("ratechange", function(){ if (A) A.playbackRate = v.playbackRate; });
+    v.addEventListener("volumechange", function(){
+      if (!P.mirrorOn || !A) return;
+      if (P.ownMute){ P.ownMute = false; return; }
+      /* the reader changed the sound on the film itself: give the sound back to the film */
+      if (!v.muted){ P.mirrorOn = false; stopMirror(); }
+      else A.muted = true;
+    });
+    v.addEventListener("timeupdate", function(){
+      if (!P.mirrorOn || !A || A.paused || document.hidden || v.paused) return;
+      if (Math.abs(A.currentTime - v.currentTime) > 0.6){ try { v.currentTime = A.currentTime; } catch(e){} }
+    });
+    v.addEventListener("ended", function(){ P.wasPlaying = false; stopMirror(); });
   }
 
   function setSession(P){
@@ -162,13 +227,15 @@
     try {
       var poster = v.getAttribute("poster");
       ms.metadata = new MediaMetadata({title: v.getAttribute("title") || document.title, artist: "बासभ · Kafkaintherun", artwork: poster ? [{src: poster, sizes: "512x512"}] : []});
+      var A = function(){ return P.mirrorOn && P.A ? P.A : null; };
+      function seek(t){ t = Math.max(0, Math.min(v.duration || 1e9, t)); if (A()) A().currentTime = t; v.currentTime = t; }
       var h = {
-        play: function(){ P.userPaused = false; v.play().catch(noop); },
-        pause: function(){ P.userPaused = true; v.pause(); },
-        stop: function(){ P.userPaused = true; v.pause(); },
-        seekbackward: function(d){ v.currentTime = Math.max(0, v.currentTime - ((d && d.seekOffset) || 10)); },
-        seekforward: function(d){ v.currentTime = Math.min(v.duration || 1e9, v.currentTime + ((d && d.seekOffset) || 10)); },
-        seekto: function(d){ if (d && isFinite(d.seekTime)) v.currentTime = d.seekTime; },
+        play: function(){ P.userPaused = false; if (A()) A().play().catch(noop); v.play().catch(noop); },
+        pause: function(){ P.userPaused = true; if (A()) A().pause(); v.pause(); },
+        stop: function(){ P.userPaused = true; if (A()) A().pause(); v.pause(); },
+        seekbackward: function(d){ seek((A() || v).currentTime - ((d && d.seekOffset) || 10)); },
+        seekforward: function(d){ seek((A() || v).currentTime + ((d && d.seekOffset) || 10)); },
+        seekto: function(d){ if (d && isFinite(d.seekTime)) seek(d.seekTime); },
         enterpictureinpicture: function(){ if (v.requestPictureInPicture) v.requestPictureInPicture().catch(noop); }
       };
       for (var k in h){ try { ms.setActionHandler(k, h[k]); } catch(e){} }
@@ -178,7 +245,15 @@
   document.addEventListener("visibilitychange", function(){
     if (!current) return;
     var v = current.v;
-    if (!document.hidden && current.wasPlaying && v.paused && !current.userPaused && !v.ended) v.play().catch(noop);
+    if (document.hidden) return;
+    var A = current.mirrorOn ? current.A : null;
+    if (A){
+      if (A.paused || current.userPaused){ if (!v.paused) v.pause(); try { v.currentTime = A.currentTime; } catch(e){} return; }
+      try { v.currentTime = A.currentTime; } catch(e){}
+      if (v.paused){ current.ownMute = v.muted ? false : true; v.muted = true; v.play().catch(noop); }
+      return;
+    }
+    if (current.wasPlaying && v.paused && !current.userPaused && !v.ended) v.play().catch(noop);
   });
   /* a phone turned sideways while a film plays: fill the screen with it; turned back: return to the post */
   var rt;

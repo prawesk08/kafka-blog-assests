@@ -1673,7 +1673,9 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       ".kvid-doc.kvid-hold .kvid-hold-meta{min-height:150px}",
       "@media (max-width:640px){.kpl-col .kvid-hold-meta{min-height:288px}}",
       /* v202: the owner's own song/film, centred at the top of the whole post */
-      ".prose>.kvid-wrap.kvid-top{width:100%!important;max-width:440px!important;margin:4px auto 22px!important;display:block}",
+      ".prose>.kvid-wrap.kvid-top{width:100%!important;max-width:720px!important;margin:4px auto 22px!important;display:block}",
+      ".prose>.kvid-wrap.kvid-top.kvid-square{max-width:440px!important}",
+      ".prose>.kvid-wrap.kvid-top .kvid-meta{padding:11px 14px 12px}",
       ".kvid-wrap.kvid-square .kvid-stage{aspect-ratio:1/1}",
       ".kvid-wrap.kvid-square .kvid-stage video{object-fit:contain}",
       ".kvid-top.kvid-hold .kvid-hold-meta{min-height:96px}",
@@ -1822,7 +1824,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 
     var stage = fig.querySelector(".kvid-stage");
     if (item.ratio){ stage.style.aspectRatio = item.ratio; fig.classList.add("kvid-square"); }
-    if (item.place === "top") fig.classList.add("kvid-top");
+    fig.classList.add("kvid-top");
     /* v202: full screen, rotate, mini player and background play come from the sitewide player (KPlayer, end of file) */
     if (window.KPlayer) window.KPlayer.enhance(vid);
     var toast = fig.querySelector(".kvid-toast");
@@ -1906,7 +1908,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     var hold = document.querySelector(".kvid-hold");
     if (!hold){
       hold = document.createElement("figure");
-      hold.className = "kvid-wrap kvid-hold" + (t === "top" ? " kvid-poem kvid-top kvid-square" : t === "poem" ? " kvid-poem" : " kvid-doc");
+      hold.className = "kvid-wrap kvid-hold kvid-top" + (t === "top" ? " kvid-poem kvid-square" : t === "poem" ? " kvid-poem" : " kvid-doc");
       hold.setAttribute("aria-hidden", "true");
       hold.innerHTML = '<div class="kvid-stage"></div><div class="kvid-meta kvid-hold-meta"></div>';
     }
@@ -1918,7 +1920,9 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     if (!prose) return;
     /* v202: the owner's own film or song (OWN_FILMS) sits at the very top of the post, centred on the whole post,
        above the poem and its photo/drawing column. */
-    if (item.place === "top"){
+    /* v203 (2026-11-28): every film, poem or not, sits at the very top of the post, centred on the whole post
+       (owner: "all the videos ... on top"). The poem then keeps its own layout below: poem left, photo and drawing right. */
+    if (true){
       var prow = prose.querySelector(":scope > .poem-row");
       var ref = prow || prose.firstChild;
       if (fig.parentNode === prose && fig.nextSibling === ref) return;
@@ -2073,6 +2077,6 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
   var me = document.currentScript && document.currentScript.src;
   var base = me ? me.replace(/[^\/]*$/, "") : "https://assets.kafka.blog/";
   var sc = document.createElement("script"); sc.id = "kpx-js"; sc.async = true;
-  sc.src = base + "kafka-player.js?v=1";
+  sc.src = base + "kafka-player.js?v=2";
   document.head.appendChild(sc);
 })();
