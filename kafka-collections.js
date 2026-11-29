@@ -1176,3 +1176,29 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
   run();document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);[1500,4000].forEach(function(t){setTimeout(run,t)});
   document.addEventListener('click',function(e){if(!matchMedia('(hover:none)').matches)return;var h=e.target.closest&&e.target.closest('a.kser-row.kx-host');[].forEach.call(document.querySelectorAll('.kser-row.kx-open'),function(x){if(x!==h)x.classList.remove('kx-open')});if(h&&!h.classList.contains('kx-open')){e.preventDefault();h.classList.add('kx-open')}},true);
 })();
+
+/* v131: the end of every post and page: one divider, three doodles (left, middle, right) joined by a hairline. The icons follow the content: the post's category, or the page itself (books, movies, songs, photos, series). The middle one is the page's own header doodle when it has one. */
+(function(){
+  var SETS={poetry:['poetry','moon-branch','bird-line'],'nepali literature':['stories','nepali','book'],history:['history','academia','thread'],science:['science','stem','bee'],letters:['letters','hand-pen','words'],stories:['stories','book','tea'],monologues:['words','cup-steam','light'],musings:['words','cup-steam','light'],ramblings:['words','cup-steam','light'],music:['songs','bird','moon'],articles:['reader','words','book'],kathmandu:['home','sunflower','bird-line'],english:['english','book','reader']};
+  var PAGES={'/p/books.html':['book','books','reader'],'/p/movies.html':['eye','movies','light'],'/p/songs.html':['songs','bird-line','moon'],'/p/photos.html':['photographs','photos','eye'],'/p/series.html':['archive','series','reader'],'/p/watch-and-listen.html':['songs','movies','songs'],'/p/stories.html':['book','stories','tea'],'/p/nepali-kavita.html':['moon-branch','poetry','bird-line']};
+  var DEF=['lotus','bird-line','sunflower'];
+  function css(){if(document.getElementById('kend3-css'))return;var s=document.createElement('style');s.id='kend3-css';
+   s.textContent='.kend3{display:flex!important;align-items:center;justify-content:space-between;gap:14px;width:100%;box-sizing:border-box;margin:30px 0 14px!important;padding:0 2px;clear:both}.kend3 img{display:block;height:46px;width:auto;max-width:90px;object-fit:contain;flex:none;opacity:.92}.kend3 img.m{height:58px;max-width:110px}.kend3 i{flex:1 1 0;min-width:16px;height:1px;background:linear-gradient(90deg,rgba(150,110,100,0),rgba(150,110,100,.4),rgba(150,110,100,0))}.prose>.end-doodle,.post-body>.end-doodle,.kend3-on .end-doodle{display:none!important}@media(max-width:560px){.kend3 img{height:38px;max-width:70px}.kend3 img.m{height:46px}}';
+   document.head.appendChild(s)}
+  function pick(cat){var p=location.pathname.replace(/\/+$/,'');if(PAGES[p])return PAGES[p];var c=String(cat||'').toLowerCase();for(var k in SETS)if(c.indexOf(k)>=0)return SETS[k];return DEF}
+  function build(cat){
+   if(document.querySelector('.kend3'))return;
+   var kv=document.getElementById('kview');var view=kv&&kv.getAttribute('data-view');if(view==='home'||!view)return;
+   var main=document.querySelector('.with-side>main.main')||document.querySelector('main.main');if(!main)return;
+   var D=window.KAFKA_DOODLES||{};var set=pick(cat),hd=document.querySelector('.title-doodle');
+   var srcs=set.map(function(k){return D[k]}).filter(Boolean);if(srcs.length<3){if(!window.KAFKA_DOODLES)return;while(srcs.length<3&&Object.keys(D).length)srcs.push(D[Object.keys(D)[srcs.length]])}
+   if(hd&&hd.src&&hd.src.indexOf('data:')===0)srcs[1]=hd.src;
+   var row=document.createElement('div');row.className='kend3';row.setAttribute('aria-hidden','true');
+   row.innerHTML='<img alt="" src="'+srcs[0]+'"><i></i><img class="m" alt="" src="'+srcs[1]+'"><i></i><img alt="" src="'+srcs[2]+'">';
+   var prose=main.querySelector('.prose');css();document.documentElement.classList.add('kend3-on');
+   if(prose&&prose.parentNode)prose.parentNode.insertBefore(row,prose.nextSibling);else{var pn=main.querySelector('.postnav');if(pn)main.insertBefore(row,pn);else main.appendChild(row)}
+  }
+  function run(){var p=location.pathname;var get=window.__kxFeed?window.__kxFeed():null;if(get&&get.then)get.then(function(m){build(m&&m['cat:'+p])},function(){build('')});else build('')}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  setTimeout(run,1800);setTimeout(run,4500);
+})();
