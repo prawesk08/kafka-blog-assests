@@ -339,7 +339,8 @@
   /* v2 (2026-11-27): R2's video manifest is now flat, {"/path.html": {slug, title, l, category, v16, v9}}.
      The older shape was {videos: {path: {src, poster, duration, ...}}}. Films that R2 no longer lists keep their
      src in video-captions.json on assets, so both files are read and merged. */
-  var FILM_SKIP = {"/2025/04/hippies.html": 1};
+  /* v7 (2026-11-29): the owner wants the Hippies film listed too, so nothing is skipped. */
+  var FILM_SKIP = {};
   function filmList(man, cap){
     var out = {}, k;
     if (man && man.videos){ for (k in man.videos) out[k] = man.videos[k]; }
