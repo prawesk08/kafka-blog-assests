@@ -1997,10 +1997,25 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
        (owner: "all the videos ... on top"). The poem then keeps its own layout below: poem left, photo and drawing right. */
     if (true){
       var prow = prose.querySelector(":scope > .poem-row");
-      var ref = prow || prose.firstChild;
-      var seated = (fig.parentNode === prose && (prow ? (fig.nextElementSibling && fig.nextElementSibling.classList.contains("kvid-sep") && fig.nextElementSibling.nextElementSibling === prow) : prose.firstChild === fig));
+      var playingNow = fig.querySelector && fig.querySelector("video") && !fig.querySelector("video").paused;
+      if (playingNow && fig.parentNode === prose) return;   // never move a film that is playing: moving it stops it
+      /* where the film goes: poems, above the poem row; other posts, under the contents and series blocks, just above where the text starts */
+      var ref2 = null;
+      if (prow) ref2 = prow;
+      else {
+        var kids = prose.children, after = null;
+        for (var ki = 0; ki < Math.min(kids.length, 12); ki++){
+          var kc = kids[ki];
+          if (kc === fig || kc.classList.contains("kvid-sep") || kc.classList.contains("kvid-hold") || kc.classList.contains("kvid-wrap")) continue;
+          if (kc.matches(".ktoc-box,.kser-hero,.kser-mini,.kser-top")) after = kc; else break;
+        }
+        ref2 = after ? after.nextElementSibling : prose.firstElementChild;
+        while (ref2 && (ref2 === fig || ref2.classList.contains("kvid-sep") || ref2.classList.contains("kvid-hold") || ref2.classList.contains("kvid-wrap"))) ref2 = ref2.nextElementSibling;
+      }
+      var nx = fig.nextElementSibling;
+      var seated = fig.parentNode === prose && nx && nx.classList.contains("kvid-sep") && nx.nextElementSibling === ref2;
       if (!seated){
-        if (fig.parentNode !== prose || fig.nextSibling !== ref) prose.insertBefore(fig, ref);
+        if (ref2) prose.insertBefore(fig, ref2); else prose.appendChild(fig);
         Array.prototype.forEach.call(prose.querySelectorAll(":scope > .kvid-sep"), function(x){ if (x.previousElementSibling !== fig && x.parentNode) x.parentNode.removeChild(x); });
         if (!(fig.nextElementSibling && fig.nextElementSibling.classList.contains("kvid-sep"))){
           var sep = document.createElement("div"); sep.className = "kvid-sep"; sep.setAttribute("aria-hidden", "true"); sep.innerHTML = "<span></span>";
