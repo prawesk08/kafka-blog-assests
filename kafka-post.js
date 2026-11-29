@@ -1681,10 +1681,11 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       "figure.kvid-wrap .kvid-meta .kvid-cap,figure.kvid-wrap .kvid-meta .kvid-more{display:none!important}",
       ".prose>.kvid-wrap.kvid-top{margin-bottom:14px!important}",
       ".kvid-toast:empty{display:none}",
-      ".kvid-sep{display:flex;align-items:center;gap:14px;width:100%;margin:2px 0 22px;height:12px}",
-      ".kvid-sep::before,.kvid-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,102,91,0),rgba(168,102,91,.55))}",
-      ".kvid-sep::after{background:linear-gradient(270deg,rgba(168,102,91,0),rgba(168,102,91,.55))}",
+      ".kvid-sep{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 18px;min-height:12px}",
+      ".kvid-sep::before,.kvid-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,102,91,0),rgba(168,102,91,.5))}",
+      ".kvid-sep::after{background:linear-gradient(270deg,rgba(168,102,91,0),rgba(168,102,91,.5))}",
       ".kvid-sep span{width:7px;height:7px;transform:rotate(45deg);background:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.22);flex:0 0 auto}",
+      ".kvid-sep img{display:block;height:46px;width:auto;max-width:90px;flex:0 0 auto;margin:0;object-fit:contain}",
       ".kvid-ovl{position:absolute;top:8px;left:8px;z-index:5;display:flex;gap:6px;transition:opacity .25s}",
       ".kpx-idle .kvid-ovl{opacity:0;pointer-events:none}",
       ".kvid-ov{appearance:none;border:0;margin:0;padding:0;width:34px;height:34px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.9;text-decoration:none!important}",
@@ -1973,6 +1974,20 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     placeNode(hold, {type: t === "top" ? "poem" : t, place: t === "top" ? "top" : ""});
   }
 
+  /* the divider under the film carries one of the site's small geometric doodles (the same family as the one that ends a post) */
+  function sepArt(){
+    var sep = document.querySelector(".prose > .kvid-sep");
+    if (!sep || sep.getAttribute("data-art")) return;
+    var d = window.KAFKA_DOODLES, keys = d ? Object.keys(d) : [];
+    if (!keys.length) return;
+    var h = 0, seed = path + "film"; for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    var skip = {}; Array.prototype.forEach.call(document.querySelectorAll(".end-doodle,.title-doodle"), function(im){ skip[im.getAttribute("src") || ""] = 1; });
+    var pick = "";
+    for (var k = 0; k < keys.length; k++){ var u = d[keys[(h + k) % keys.length]]; if (u && !skip[u]){ pick = u; break; } }
+    if (!pick) return;
+    sep.setAttribute("data-art", "1");
+    sep.innerHTML = '<img alt="" decoding="async" src="' + String(pick).replace(/"/g, "%22") + '">';
+  }
   function placeNode(fig, item){
     var prose = document.querySelector(".prose");
     if (!prose) return;
@@ -1992,6 +2007,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
           fig.parentNode.insertBefore(sep, fig.nextSibling);
         }
       }
+      sepArt();
       return;
     }
     var isPoem = item.type === "poem" || prose.classList.contains("poem") || !!prose.querySelector(".poem-row, .verse");
