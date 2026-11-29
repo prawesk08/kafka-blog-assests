@@ -1087,7 +1087,7 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
 /* v112 one tap / one click opens the page on every tile (books, songs, series, movies, post tiles). On touch screens the first tap used to be swallowed by hover logic. */
 (function(){
  var SEL='.kx-tile,.kafka-item,.kser-items>li.kx-host,.series2.six>.scol',SKIP='a,button,input,select,textarea,audio,summary,label,.kord,.klsw,.kchips,.kx-tnav';
- function href(el){var a=el.querySelector('a.tt[href],:scope>h2 a[href],.kafka-item-read a[href],.kafka-item-more a[href],a.kx-go[href]');return a&&a.href}
+ function href(el){if(el.matches('.series2.six>.scol')){var sl=el.querySelector('h3 a.ser-link[href],a.kx-go[href]');return sl&&sl.href}var a=el.querySelector('a.tt[href],:scope>h2 a[href],.kafka-item-read a[href],.kafka-item-more a[href],a.kx-go[href]');return a&&a.href}
  var sx=0,sy=0,st=0;
  document.addEventListener('touchstart',function(e){var t=e.touches[0];if(!t)return;sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true,capture:true});
  document.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(!t||Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10||Date.now()-st>600)return;
