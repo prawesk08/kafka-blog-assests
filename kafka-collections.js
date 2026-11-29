@@ -1149,7 +1149,7 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
   P(p,{background:'#2a211c',isolation:'isolate',overflow:'hidden','justify-content':'center','align-items':'center','text-align':'center',padding:'10px 14px','-webkit-backdrop-filter':'none','backdrop-filter':'none','box-shadow':'none',color:'#fff'});
   var b=p.querySelector('b');if(b)P(b,{color:'#ffd9a0','text-align':'center'});
   var t=p.querySelectorAll('p');for(var i=0;i<t.length;i++)P(t[i],{color:'#fff','text-align':'center','font-size':'var(--fs,13px)','line-height':'1.45','-webkit-line-clamp':'var(--ln,4)'});
-  var g=p.querySelector('.kx-go');if(g){if(h.closest('.kxt,.kser-items'))P(g,{display:'none'});else P(g,{position:'static','align-self':'center','margin-top':'6px',color:'#fff','border-color':'#fff'})}
+  var g=p.querySelector('.kx-go');if(g){if(h.closest('.kxt,.kser-items,.kser-row'))P(g,{display:'none'});else P(g,{position:'static','align-self':'center','margin-top':'6px',color:'#fff','border-color':'#fff'})}
  }
  /* v125: the picture sits behind the panel blurred and darkened (covers with small print used to show through the words), with a gold hairline frame and a rule under the label */
  if(!document.getElementById('kx-pn-css')){var st=document.createElement('style');st.id='kx-pn-css';st.textContent='.kx-host>.kx-pn::before{content:"";position:absolute;inset:-16px;z-index:-2;background:var(--pbg,none) center/cover no-repeat;filter:blur(10px) brightness(.5) saturate(1.15);transform:scale(1.05)}.kx-host>.kx-pn::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(rgba(18,12,10,.5),rgba(18,12,10,.72));box-shadow:inset 0 0 0 1px rgba(255,217,160,.3)}.kx-host>.kx-pn>b::before,.kx-host>.kx-pn>b::after{content:"";display:inline-block;width:12px;height:1px;background:rgba(255,217,160,.65);vertical-align:middle;margin:0 6px 2px}.kx-host>.kx-pn>p{text-shadow:0 1px 3px rgba(0,0,0,.65)}';document.head.appendChild(st)}
@@ -1172,7 +1172,7 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
    about(a.getAttribute('href')).then(function(s){
     var p=document.createElement('div');p.className='kx-pn';
     p.innerHTML='<b>'+(ne?'यो शृङ्खलामा':'In this series')+(n?' · '+esc(n)+(ne?' रचना':' pieces'):'')+'</b><p>'+esc(s||(nm?nm.textContent.trim():''))+'</p><span class="kx-go">'+(ne?'सबै हेर्नुहोस् ›':'See the series ›')+'</span>';
-    a.appendChild(p);a.classList.add('kx-host');a.style.setProperty('overflow','hidden','important')})})}
+    a.appendChild(p);a.classList.add('kx-host')})})}
   run();document.addEventListener('DOMContentLoaded',run);window.addEventListener('load',run);[1500,4000].forEach(function(t){setTimeout(run,t)});
   document.addEventListener('click',function(e){if(!matchMedia('(hover:none)').matches)return;var h=e.target.closest&&e.target.closest('a.kser-row.kx-host');[].forEach.call(document.querySelectorAll('.kser-row.kx-open'),function(x){if(x!==h)x.classList.remove('kx-open')});if(h&&!h.classList.contains('kx-open')){e.preventDefault();h.classList.add('kx-open')}},true);
 })();
