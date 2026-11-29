@@ -2070,6 +2070,26 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       if (hold && fig.parentNode && hold.parentNode) hold.parentNode.removeChild(hold);
     }
 
+    /* v205: never more than one player per post. If anything (a theme rebuild, a second script run, a restored page) leaves a second copy,
+       drop the extra one right away; the one that is playing, or else the first, stays. */
+    function dedupe(){
+      var all = document.querySelectorAll(".kvid-wrap:not(.kvid-hold)");
+      if (all.length < 2) return;
+      var keep = all[0], i, v;
+      for (i = 0; i < all.length; i++){ v = all[i].querySelector("video"); if (v && !v.paused){ keep = all[i]; break; } }
+      for (i = 0; i < all.length; i++){
+        if (all[i] === keep) continue;
+        var nx = all[i].nextElementSibling;
+        if (all[i].parentNode) all[i].parentNode.removeChild(all[i]);
+        if (nx && nx.classList && nx.classList.contains("kvid-sep") && keep.nextElementSibling !== nx && nx.parentNode) nx.parentNode.removeChild(nx);
+      }
+      fig = keep;
+    }
+    dedupe();
+    [300, 900, 2000, 3500, 6000, 10000].forEach(function(t){ setTimeout(dedupe, t); });
+    if (window.MutationObserver){
+      var dt; new MutationObserver(function(){ clearTimeout(dt); dt = setTimeout(dedupe, 60); }).observe(document.body, {childList: true, subtree: true});
+    }
     place();
     /* v191: lists link films as post#kfilm; bring the film into view */
     fig.id = fig.id || "kfilm";
