@@ -817,7 +817,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
       {k:'animals',t:'Strange lives of animals',n:'जीवजन्तुका अचम्म',b:'Lobsters that do not age, eels from the Sargasso, salamanders that regrow legs.',c:'#5b7f6e',g:'✿',re:/lobster|eel|bam-machha|salamand|thakthake|lovers-of-solitude|phatyangra/}
     ],
     '/p/history.html':[
-      {k:'sumer',t:'Sumer & Mesopotamia',n:'सुमेर र मेसोपोटामिया',b:'From the first flood-fed fields to the first writing, empires and laments.',c:'#a8665b',g:'✴',re:/sumer|akkad|uruk|lagash|eridu|mesopotamia|dui-nadi|badhidekhi|flood|sansar-dubaeko|kushim|between-two-rivers|sargon|the-city-of/},
+      {k:'sumer',t:'Sumer & Mesopotamia',n:'सुमेर र मेसोपोटामिया',b:'From the first flood-fed fields to the first writing, empires and laments.',c:'#a8665b',g:'✴',re:/sumer|akkad|uruk|lagash|eridu|mesopotamia|birth-of-civilization|dui-nadi|badhidekhi|flood|sansar-dubaeko|kushim|between-two-rivers|sargon|the-city-of/},
       {k:'roman',t:'Roman Britannia',n:'रोमन ब्रिटानिया',b:'Giants, walls, warlords and the long goodbye.',c:'#4f6a7a',g:'♕',re:/britannia/},
       {k:'smallpox',t:'Smallpox in Nepal',n:'नेपालमा बिफर',b:'Rana Bahadur, Shitala Maju and the vaccine that took 159 years.',c:'#7b2d26',g:'✵',re:/smallpox|bifar/},
       {k:'faith',t:'Faith before farming',n:'भोकभन्दा पहिले आस्था',b:'When temples gave birth to villages.',c:'#9a7a2e',g:'✦',re:/faith-before|gobekli/},
@@ -843,6 +843,26 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
       nav+='<a href="#kxt-'+t.k+'" style="--tc:'+t.c+'"><i>'+t.g+'</i>'+esc(t.t)+' <b>'+b.length+'</b></a>'});
     var wrap=document.createElement('div');wrap.className='kx-topics';wrap.innerHTML='<nav class="kx-tnav" aria-label="Topics">'+nav+'</nav>'+html;
     ol.setAttribute('data-kxt','1');ol.classList.add('kx-hid');ol.parentNode.insertBefore(wrap,ol);
+    /* the topic tiles are built once from the hidden list, so the New/Old and language switches (which act on that list) did nothing to them: keep each tile in step with its row */
+    var rowOf={};lis.forEach(function(l,i){rowOf[l.querySelector('h2 a').href]=i});
+    var sync=function(){
+      var ob=document.querySelector('.kord button[aria-pressed="true"]');var rev=!!ob&&ob.getAttribute('data-dir')==='rev';
+      var lb=document.querySelector('.kf-lang button[aria-pressed="true"]');var lang=ol.__klang||(lb&&lb.getAttribute('data-l'))||'all';
+      [].forEach.call(wrap.querySelectorAll('.kx-topic'),function(sec){
+        var strip=sec.querySelector('.kxs3'),n=0;if(!strip)return;
+        [].forEach.call(strip.children,function(t){var a=t.querySelector('a.kx-cv');var ix=a?rowOf[a.href]:null;if(ix==null)return;
+          var ne=t.getAttribute('lang')==='ne';var hide=(lang==='ne'&&!ne)||(lang==='en'&&ne);
+          var o=String(rev?-ix:ix);if(t.style.order!==o)t.style.order=o;
+          var d=hide?'none':'';if(t.style.display!==d)t.style.display=d;if(!hide)n++});
+        var c=sec.querySelector('.kx-tc');if(c&&c.textContent!==String(n))c.textContent=n;
+        var nb=wrap.querySelector('.kx-tnav a[href="#'+sec.id+'"] b');if(nb&&nb.textContent!==String(n))nb.textContent=n;
+        var sd=n?'':'none';if(sec.style.display!==sd){sec.style.display=sd;var na=nb&&nb.parentNode;if(na)na.style.display=sd}
+        var sig=n+'|'+lang+'|'+rev;if(strip.__kn!==sig){strip.__kn=sig;strip.scrollLeft=0;try{strip.dispatchEvent(new Event('scroll'))}catch(e){}}
+      });
+    };
+    var st;var later=function(){clearTimeout(st);st=setTimeout(sync,90);setTimeout(sync,420)};
+    sync();[600,2000,5000].forEach(function(t){setTimeout(sync,t)});
+    document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.kord,.klsw,.kf-lang'))later()},true);
   }
   go();document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',go);[1200,2500,5000,9000].forEach(function(t){setTimeout(go,t)});
 })();
