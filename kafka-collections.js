@@ -1160,11 +1160,13 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
 
 /* v127: the series tiles at the foot of every page (Archive & Series) get the same hover panel as the other tiles: what the series is, how many pieces, and a way in */
 (function(){
- var ne=document.documentElement.lang==='ne',cache={};
+ var ne=document.documentElement.lang==='ne',cache={},ALL=null;
  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
  function about(href){
   if(!/^\/p\//.test(href))return Promise.resolve('');
-  return cache[href]||(cache[href]=fetch(href).then(function(r){return r.text()}).then(function(h){var m=/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)/i.exec(h)||/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i.exec(h);var t=document.createElement('textarea');t.innerHTML=m?m[1]:'';var s=t.value.replace(/\s+/g,' ').trim();if(s.length>200){var c=s.slice(0,200);var i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '));s=i>90?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'}return s}).catch(function(){return ''}))}
+  /* v130: one small file holds every page's description; the whole page is only fetched if that file is missing */
+  if(!ALL)ALL=fetch('/page-about.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  return cache[href]||(cache[href]=ALL.then(function(d){var k=href.split('#')[0].split('?')[0];return d&&d[k]?'<meta name="description" content="'+d[k]+'">':fetch(href).then(function(r){return r.text()})}).then(function(h){var m=/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)/i.exec(h)||/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i.exec(h);var t=document.createElement('textarea');t.innerHTML=m?m[1]:'';var s=t.value.replace(/\s+/g,' ').trim();if(s.length>200){var c=s.slice(0,200);var i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '));s=i>90?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'}return s}).catch(function(){return ''}))}
  function run(){
   [].forEach.call(document.querySelectorAll('a.kser-row'),function(a){
    if(a.querySelector(':scope>.kx-pn')||a.getAttribute('data-kpn'))return;a.setAttribute('data-kpn','1');
