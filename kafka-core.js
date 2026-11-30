@@ -2044,7 +2044,7 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
 /* v250: the listen pill and the share pill are a matched pair, and show only over the post's text.
    - They hide above the start of the text (header, title block) and after the end of the post (footer) at every width.
      On phones this hide rule used to lose to the rail's own opacity rule, so both stayed on screen everywhere.
-   - Phones: both rails are 30px wide and equally faint. The share icons keep their size and their order; each
+   - Phones: both rails are 30px wide, 160px tall and equally faint; the share icons scroll inside their rail. The share icons keep their size and their order; each
      button now fills the rail's width with no dead strip between icons, so a thumb lands on one of them.
    - From 701px up both are the slim corner pills (listen bottom-left, share bottom-right); the full-width split bar
      that showed between 701 and 899px is gone (see the v223 block above). */
@@ -2055,8 +2055,11 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
     'html.k-prehide body aside.kshare-float' + N + ',html.k-endhide body aside.kshare-float' + N + ',html.k-prehide body .kdock' + N + ',html.k-endhide body .kdock' + N + '{opacity:0!important;pointer-events:none!important}' +
     '@media (max-width:700px){' +
       S + ',' + D + '{width:30px!important;min-width:30px!important;max-width:30px!important;box-sizing:border-box!important;opacity:.5!important}' +
-      S + '{padding:5px 0!important;gap:0!important;align-items:center!important}' +
-      S + ' .kf-btn,' + S + ' .kf-cmt{width:28px!important;min-width:28px!important;height:23px!important;flex:0 0 23px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;touch-action:manipulation!important}' +
+      /* the share rail is exactly as tall as the listen rail opposite (160px); its icons scroll inside it */
+      S + '{padding:5px 0!important;gap:0!important;align-items:center!important;justify-content:flex-start!important;height:160px!important;min-height:160px!important;max-height:160px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;touch-action:pan-y!important}' +
+      S + '::-webkit-scrollbar{display:none!important}' +
+      D + '{height:160px!important;min-height:160px!important;max-height:160px!important}' +
+      S + ' .kf-btn,' + S + ' .kf-cmt{width:28px!important;min-width:28px!important;height:23px!important;flex:0 0 23px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;touch-action:pan-y!important}' +
       S + ' .kf-btn svg,' + S + ' .kf-cmt svg{pointer-events:none!important}' +
       S + ':active,' + D + ':active{opacity:1!important}' +
       'html.k-prehide body aside.kshare-float' + N + ',html.k-endhide body aside.kshare-float' + N + ',html.k-prehide body .kdock' + N + ',html.k-endhide body .kdock' + N + '{opacity:0!important;pointer-events:none!important}' +
