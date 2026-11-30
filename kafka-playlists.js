@@ -1,4 +1,4 @@
-/* kafka-playlists.js v1
+/* kafka-playlists.js v10
    Curated listening and watching playlists for kafka.blog.
    Mounts into any element with id="kplaylists" (the Watch & Listen page).
    Data is read live, so new posts join their playlist on their own:
@@ -188,7 +188,7 @@
         '<button type="button" data-lang="en"' + (state.lang === "en" ? ' aria-pressed="true"' : '') + '>English</button>' +
       '</div>' + voiceSwitch() + '</div></header>' +
       '<nav class="kpl-jump" aria-label="Playlists">' + lists.map(function(L){ return '<a href="#kpl-' + L.pl.id + '">' + esc(state.lang === "ne" ? L.pl.ne : L.pl.en) + '</a>'; }).join("") + '</nav>' +
-      '<div class="kpl-film" hidden><div class="kpl-film-stage"><video controls playsinline preload="metadata"></video></div><div class="kpl-film-meta"><b></b><button type="button" class="kpl-film-x" aria-label="Close film">Close</button></div></div>';
+      filmCard();
     lists.forEach(function(L){
       var pl = L.pl;
       if (L.shelves){
@@ -276,14 +276,74 @@
   }
   function step(d){ var n = state.idx + d; if (n < 0 || n >= state.queue.length) return; state.idx = n; start(); }
 
+  /* v10 (2026-11-30): the film here is the same card a post shows: rounded card, share and Spotify on the picture,
+     full screen and rotate from kafka-player.js, then kind and running time, the share row and the title. */
+  var SPOTIFY = {en: "https://open.spotify.com/show/43tPb3BsR0uvj6YpPSJEwp", ne: "https://open.spotify.com/show/67ic9qmrYOxsSaDknnnCLT"};
+  var KINDS = {song: ["गीत", "Song"], poem: ["कविता", "Poem"], story: ["कथा", "Story"], letter: ["चिठी", "Letter"], science: ["विज्ञान", "Science"], history: ["इतिहास", "History"]};
+  var IC = {
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.2 10.9l7.6-3.7M8.2 13.1l7.6 3.7"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.3 20.7l4.2-1.1A8.8 8.8 0 1 0 12 3.2z"/><path d="M9.1 8.4c-.3.7-.2 1.8.8 3.2 1.1 1.5 2.4 2.4 3.6 2.8.8.2 1.5-.2 1.7-.9l-1.5-.9-.7.6c-.9-.4-1.8-1.2-2.3-2.2l.6-.7-.8-1.7c-.5-.1-.9 0-1.4-.2z"/></svg>',
+    fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 21v-7.6h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.2H8.5v3h2.7V21z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>',
+    sp: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.4 9.8c3.2-1 6.9-.7 9.6.8M8 12.7c2.7-.8 5.5-.5 7.7.7M8.7 15.4c2.1-.6 4.1-.3 5.9.5"/></svg>'
+  };
+  function filmCard(){
+    function ic(cls, label, inner, link){
+      return link
+        ? '<a class="kvid-ic ' + cls + '" target="_blank" rel="noopener" href="#" aria-label="' + label + '" title="' + label + '">' + inner + '</a>'
+        : '<button type="button" class="kvid-ic ' + cls + '" aria-label="' + label + '" title="' + label + '">' + inner + '</button>';
+    }
+    return '<figure class="kpl-film kvid-wrap kvid-top" hidden>' +
+      '<div class="kpl-film-stage kvid-stage">' +
+        '<div class="kvid-ovl">' +
+          '<button type="button" class="kvid-ov kvid-ov-share" aria-label="Share this video" title="Share this video">' + IC.share + '</button>' +
+          '<a class="kvid-ov kvid-ov-sp" target="_blank" rel="noopener" href="#" aria-label="Basava on Spotify" title="Basava on Spotify">' + IC.sp + '</a>' +
+        '</div>' +
+        '<video controls playsinline autopictureinpicture x-webkit-airplay="allow" preload="metadata"></video>' +
+      '</div>' +
+      '<figcaption class="kpl-film-meta kvid-meta">' +
+        '<div class="kvid-bar"><span class="kvid-tag"><span class="kvid-kind"></span><span class="kvid-dur"></span></span>' +
+          '<span class="kvid-actions" role="group" aria-label="Share">' +
+            ic("kvid-wa", "WhatsApp", IC.wa, 1) + ic("kvid-fb", "Facebook", IC.fb, 1) + ic("kvid-x", "X", IC.x, 1) +
+            ic("kvid-copy", "Copy link", IC.link) + ic("kvid-sp", "Basava on Spotify", IC.sp, 1) +
+          '</span></div>' +
+        '<div class="kpl-film-row"><p class="kvid-head"></p><button type="button" class="kpl-film-x" aria-label="Close film">Close</button></div>' +
+        '<span class="kvid-toast" role="status" aria-live="polite"></span>' +
+      '</figcaption></figure>';
+  }
+  function filmKind(v){
+    var k = v.kind || (v.type === "documentary" || v.cat === "documentaries" ? "history" : (v.type === "story" || /letters|stories/.test(v.cat || "")) ? "story" : "poem");
+    return (KINDS[k] || KINDS.poem)[v.lang === "ne" ? 0 : 1];
+  }
   function showFilm(path){
     var v = filmsByPath[path]; if (!v) return;
     var box = root.querySelector(".kpl-film"), vid = box.querySelector("video");
+    var isNe = v.lang === "ne", kind = filmKind(v);
+    var head = v.heading || String(v.title || "").split(" | ")[0];
+    var url = "https://www.kafka.blog" + path + "#kfilm";
+    var text = head + " (" + kind + "), " + (isNe ? "बासभ" : "Basava") + " · Kafkaintherun";
+    var eu = encodeURIComponent(url), et = encodeURIComponent(text), sp = v.spotify || SPOTIFY[isNe ? "ne" : "en"];
     audioEl.pause();
     vid.poster = v.poster || String(v.img || "").replace(/=s\d+(-c)?$/, "=w1280").replace(/\/s\d+(-c)?\//, "/w1280/"); vid.src = v.src; box.hidden = false;
-    box.querySelector("b").textContent = v.title;
+    vid.title = v.title || head; if (v.alt) vid.setAttribute("aria-label", v.alt);
+    box.querySelector(".kvid-kind").textContent = kind;
+    var dur = box.querySelector(".kvid-dur"); dur.textContent = v.duration ? " · " + clock(v.duration) : "";
+    vid.onloadedmetadata = function(){ if (isFinite(vid.duration) && vid.duration > 0) dur.textContent = " · " + clock(vid.duration); };
+    var h = box.querySelector(".kvid-head"); h.textContent = head; h.setAttribute("lang", v.lang || "en");
+    box.querySelector(".kvid-wa").href = "https://wa.me/?text=" + et + "%20" + eu;
+    box.querySelector(".kvid-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + eu + "&quote=" + et;
+    box.querySelector(".kvid-x").href = "https://x.com/intent/post?url=" + eu + "&text=" + et;
+    box.querySelector(".kvid-sp").href = sp; box.querySelector(".kvid-ov-sp").href = sp;
+    box.__share = {title: v.title || head, text: text, url: url};
     box.scrollIntoView({behavior:"smooth", block:"center"});
     vid.play().catch(function(){});
+  }
+  function filmCopy(box){
+    var d = box.__share, toast = box.querySelector(".kvid-toast"); if (!d) return;
+    function say(t){ toast.textContent = t; setTimeout(function(){ if (toast.textContent === t) toast.textContent = ""; }, 2400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.text + " " + d.url).then(function(){ say("Link copied"); }, function(){ say(d.url); });
+    else say(d.url);
   }
 
   function wire(){
@@ -307,6 +367,9 @@
       var all = t.closest(".kpl-play-all"); if (all){ play(all.getAttribute("data-list"), 0); return; }
       var fb = t.closest(".kpl-filmbtn"); if (fb){ showFilm(fb.getAttribute("data-film")); return; }
       if (t.closest(".kpl-film-x")){ var box = root.querySelector(".kpl-film"); box.querySelector("video").pause(); box.hidden = true; return; }
+      var fbox = t.closest(".kpl-film");
+      if (fbox && t.closest(".kvid-copy")){ filmCopy(fbox); return; }
+      if (fbox && t.closest(".kvid-ov-share")){ var sd = fbox.__share; if (sd && navigator.share) navigator.share(sd).catch(function(){}); else filmCopy(fbox); return; }
       if (t.closest("a")) return;
       var act = t.closest("[data-act]");
       if (act){
@@ -344,7 +407,7 @@
   function filmList(man, cap){
     var out = {}, k;
     if (man && man.videos){ for (k in man.videos) out[k] = man.videos[k]; }
-    else if (man){ for (k in man){ var e = man[k]; if (k.charAt(0) === "/" && e && e.v16) out[k] = {slug: e.slug, title: e.title, lang: e.l, src: AUDIO + e.v16}; } }
+    else if (man){ for (k in man){ var e = man[k]; if (k.charAt(0) === "/" && e && e.v16) out[k] = {slug: e.slug, title: e.title, lang: e.l, cat: e.category, src: AUDIO + e.v16}; } }
     var cv = (cap && cap.videos) || {};
     for (k in cv){
       if (!out[k] && !cv[k].src) continue;
