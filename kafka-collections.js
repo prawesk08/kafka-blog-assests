@@ -1223,3 +1223,39 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
   var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,150)});
   try{var mt;new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(fit,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
+
+/* v129: right-sized thumbnails. Cards show photos at 40-80px but were asked for at 480px. For lazy images that have not started
+   loading, ask the image proxy for the next width up from the size the photo is really shown at (160/240/320/480, times the screen
+   density). Images already loaded, hidden, or not from the proxy are left alone. */
+(function () {
+  var DPR = Math.min(window.devicePixelRatio || 1, 3), W = [160, 240, 320, 480], RE = /^(https:\/\/img\.kafka\.blog\/.*=w)(\d+)(-rw)$/, busy = false, again = false;
+  function fit(im) {
+    if (im.getAttribute('data-kfit') === '1' || im.loading !== 'lazy' || im.srcset) return;
+    if (im.complete && im.naturalWidth) return;
+    var s = im.getAttribute('src'), m = s && s.match(RE); if (!m) return;
+    var w = im.getBoundingClientRect().width; if (!w) return;
+    var need = w * DPR, pick = 480;
+    for (var i = 0; i < W.length; i++) { if (W[i] >= need) { pick = W[i]; break; } }
+    if (+m[2] > pick) { im.setAttribute('data-kfit', '1'); im.setAttribute('src', m[1] + pick + m[3]); }
+  }
+  function pass() {
+    if (busy) { again = true; return; }
+    busy = true;
+    var list = document.querySelectorAll('img[loading="lazy"]:not([data-kfit])'), i = 0;
+    (function chunk() {
+      var end = Math.min(i + 120, list.length);
+      for (; i < end; i++) { try { fit(list[i]); } catch (e) {} }
+      if (i < list.length) { requestAnimationFrame(chunk); return; }
+      busy = false; if (again) { again = false; schedule(); }
+    })();
+  }
+  var t = 0;
+  function schedule() { clearTimeout(t); t = setTimeout(pass, 60); }
+  if (window.MutationObserver) {
+    new MutationObserver(function (ms) {
+      for (var k = 0; k < ms.length; k++) { if (ms[k].addedNodes.length) { schedule(); return; } }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  schedule();
+  window.addEventListener('load', schedule);
+})();
