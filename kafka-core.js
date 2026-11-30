@@ -1294,6 +1294,7 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
   /* v247: the floating share buttons are easy to press.
      - Phone: the side rail shows five big buttons and a "more" button that opens every network in a sheet
        (it used to hold fifteen 20px icons 3px apart, so a thumb pressed the wrong one or nothing).
+       v248: the rail is slim again (28 by 32px buttons with no gaps) and as faint as the listen rail opposite.
      - The rail is built once and left alone; it used to be torn down and rebuilt five times in the first
        seven seconds, and a press that landed during a rebuild was lost.
      - Each copy of an icon gets its own gradient id, so the Instagram icon no longer shows as a blank square.
@@ -1304,19 +1305,23 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
     return html.replace(/\bid="([^"]+)"/g, 'id="$1-' + tag + '"').replace(/url\(#([^)]+)\)/g, 'url(#$1-' + tag + ')');
   }
   function floatCss() {
-    if (document.getElementById('kshare-v247')) return;
+    if (document.getElementById('kshare-v248')) return;
     var N = '', i; for (i = 1; i <= 40; i++) N += ':not(#ks' + i + ')';
     var S = 'html body aside.kshare-float' + N;
     var css =
       S + ' .kf-more{display:none!important}' +
       '@media (max-width:700px){' +
-        S + '{max-height:none!important;overflow:visible!important;padding:3px 2px!important;gap:0!important;opacity:.78!important;background:rgba(253,251,246,.72)!important;touch-action:manipulation!important}' +
+        S + '{max-height:none!important;overflow:visible!important;padding:2px 1px!important;gap:0!important;opacity:.5!important;background:rgba(253,251,246,.5)!important;touch-action:manipulation!important}' +
+        S + ':active{opacity:1!important}' +
+        S + ':focus-within{opacity:.5!important}' +
         S + ' .kf-btn{display:none!important}' +
-        S + ' .kf-btn.kf-copy,' + S + ' .kf-btn.kf-whatsapp,' + S + ' .kf-btn.kf-facebook,' + S + ' .kf-btn.kf-x,' + S + ' .kf-btn.kf-telegram,' + S + ' .kf-more,' + S + ' .kf-cmt{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:36px!important;min-width:38px!important;flex:0 0 36px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;border-radius:10px!important;cursor:pointer!important;-webkit-tap-highlight-color:rgba(123,45,38,.12)!important;touch-action:manipulation!important}' +
-        S + ' .kf-btn svg,' + S + ' .kf-more svg,' + S + ' .kf-cmt svg{width:22px!important;height:22px!important;pointer-events:none!important}' +
+        S + ' .kf-btn.kf-copy,' + S + ' .kf-btn.kf-whatsapp,' + S + ' .kf-btn.kf-facebook,' + S + ' .kf-btn.kf-x,' + S + ' .kf-btn.kf-telegram,' + S + ' .kf-more,' + S + ' .kf-cmt{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:28px!important;height:32px!important;min-width:28px!important;flex:0 0 32px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;border-radius:10px!important;cursor:pointer!important;-webkit-tap-highlight-color:rgba(123,45,38,.12)!important;touch-action:manipulation!important}' +
+        S + ' .kf-btn svg,' + S + ' .kf-more svg,' + S + ' .kf-cmt svg{width:19px!important;height:19px!important;pointer-events:none!important}' +
         S + ' .kf-btn:active,' + S + ' .kf-more:active{background:rgba(123,45,38,.12)!important}' +
         S + ' .kf-sep{display:none!important}' +
       '}' +
+      /* v248: both bars show only while the post's text is on screen (never over the header, the title block or the end of the page), at every width */
+      'html.k-prehide body aside.kshare-float' + N + ',html.k-endhide body aside.kshare-float' + N + ',html.k-prehide body .kdock' + N + ',html.k-endhide body .kdock' + N + '{opacity:0!important;pointer-events:none!important}' +
       'html body .kshare-sheet{position:fixed!important;inset:0!important;z-index:2147483000!important;background:rgba(26,26,24,.38)!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;margin:0!important;padding:0!important}' +
       'html body .kshare-sheet[hidden]{display:none!important}' +
       'html body .kshare-sheet .kss-panel{width:100%!important;max-width:460px!important;box-sizing:border-box!important;background:#FBFAF7!important;border-radius:16px 16px 0 0!important;border:1px solid rgba(123,45,38,.2)!important;border-bottom:0!important;padding:12px 12px calc(14px + env(safe-area-inset-bottom))!important;box-shadow:0 -8px 28px rgba(26,26,24,.2)!important;font-family:var(--sans,system-ui,sans-serif)!important}' +
@@ -1329,7 +1334,7 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
       'html body .kshare-sheet .kss-b svg{width:34px!important;height:34px!important;display:block!important;pointer-events:none!important}' +
       'html body .kshare-pop{position:fixed!important;left:50%!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:2147483001!important;background:#1A1A18!important;color:#FBFAF7!important;font:500 13px/1.2 var(--sans,system-ui,sans-serif)!important;padding:9px 14px!important;border-radius:999px!important;box-shadow:0 4px 14px rgba(26,26,24,.25)!important;pointer-events:none!important;opacity:0;transition:opacity .2s ease}' +
       'html body .kshare-pop.on{opacity:1}';
-    var st = document.createElement('style'); st.id = 'kshare-v247'; st.textContent = css; document.head.appendChild(st);
+    var st = document.createElement('style'); st.id = 'kshare-v248'; st.textContent = css; document.head.appendChild(st);
   }
   function pop(msg) {
     var p = document.querySelector('.kshare-pop');
@@ -1624,10 +1629,10 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
   var N = ':not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6):not(#d7):not(#d8):not(#d9):not(#d10)', D = 'html body .kdock' + N, S = 'html body aside.kshare-float' + N;
   /* phones: both bars the same height and the same quiet glass, a little lower; the listen bar's inner pill is no longer opaque; share icons scroll inside their half */
   css += D + ' .kd-half{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}' +
-    '@media (max-width:899px){' + D + ',' + S + '{height:calc(40px + env(safe-area-inset-bottom)*.5)!important;padding-bottom:calc(env(safe-area-inset-bottom)*.5)!important;border-radius:0!important;bottom:0!important}' +
+    '@media (max-width:700px){' + D + ',' + S + '{height:calc(40px + env(safe-area-inset-bottom)*.5)!important;padding-bottom:calc(env(safe-area-inset-bottom)*.5)!important;border-radius:0!important;bottom:0!important}' +
     S + '{overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;scrollbar-width:none!important;border-left:1px solid rgba(123,45,38,.2)!important}' +
     S + '::-webkit-scrollbar{display:none!important}}';
-  css += '@media (min-width:900px){' +
+  css += '@media (min-width:701px){' +
     D + '{left:max(20px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:250px!important;max-width:250px!important;height:32px!important;padding:0 8px!important;border:1px solid rgba(123,45,38,.25)!important;border-radius:999px!important}' +
     S + '{left:auto!important;right:max(20px,env(safe-area-inset-right))!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;height:32px!important;padding:0 10px!important;gap:2px!important;border:1px solid rgba(123,45,38,.25)!important;border-radius:999px!important;justify-content:center!important}' +
     S + ' .kf-btn,' + S + ' .kf-cmt{flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important}' +
