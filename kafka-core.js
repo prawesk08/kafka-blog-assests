@@ -2,13 +2,18 @@
    (on the reader's first scroll or touch), those timers have already run, so they are remembered here and run once more,
    with the same delays, right after the late build. Nothing changes when the lists are built at load. */
 (function(){if(window.kReplay)return;try{
-var T=[],I=[],st=window.setTimeout,si=window.setInterval;
-function mine(){var c=document.currentScript;return !!(c&&/kafka-(core|ui|collections|home-fix)/.test(c.src||""))}
-window.setTimeout=function(f,d){if(typeof f==="function"&&d>=100&&d<=12000&&T.length<400&&mine())T.push([f,+d]);return st.apply(window,arguments)};
-window.setInterval=function(f,d){if(typeof f==="function"&&I.length<60&&mine())I.push([f,+d||500]);return si.apply(window,arguments)};
+var T=[],I=[],L=[],st=window.setTimeout,si=window.setInterval,da=document.addEventListener,wa=window.addEventListener;
+/* the site's own scripts only: the theme's inline ones and the kafka-* files, never ads or analytics */
+function mine(){var c=document.currentScript;if(!c)return false;var u=c.src||"";return !u||/kafka-(core|ui|collections|home-fix)/.test(u)}
+window.setTimeout=function(f,d){if(typeof f==="function"&&d>=100&&d<=12000&&T.length<500&&mine())T.push([f,+d]);return st.apply(window,arguments)};
+window.setInterval=function(f,d){if(typeof f==="function"&&I.length<80&&mine())I.push([f,+d||500]);return si.apply(window,arguments)};
+document.addEventListener=function(t,f){if(t==="DOMContentLoaded"&&typeof f==="function"&&L.length<300&&mine())L.push(f);return da.apply(document,arguments)};
+window.addEventListener=function(t,f){if(t==="load"&&typeof f==="function"&&L.length<300&&mine())L.push(f);return wa.apply(window,arguments)};
+function run(f){try{f.call(window,new Event("load"))}catch(e){}}
 window.kReplay=function(){
-T.forEach(function(x){st.call(window,function(){try{x[0]()}catch(e){}},x[1])});
-I.forEach(function(x){for(var n=1;n<=14;n++)st.call(window,function(){try{x[0]()}catch(e){}},x[1]*n)});
+st.call(window,function(){L.forEach(run)},30);
+T.forEach(function(x){st.call(window,function(){run(x[0])},x[1])});
+I.forEach(function(x){for(var n=1;n<=14;n++)st.call(window,function(){run(x[0])},x[1]*n)});
 [60,400].forEach(function(d){st.call(window,function(){try{window.dispatchEvent(new Event("resize"))}catch(e){}},d)})};
 }catch(e){}})();
 /* v1 (speed): skip DOM writes that change nothing. Many tile/list scripts re-apply the same class, style, text or image
