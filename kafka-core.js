@@ -1291,94 +1291,18 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
     });
     Object.keys(have).forEach(function (net) { if (ORDER.indexOf(net) < 0 && have[net].parentNode) have[net].parentNode.removeChild(have[net]); });
   }
-  /* v247: the floating share buttons are easy to press.
-     - Phone: the side rail shows five big buttons and a "more" button that opens every network in a sheet
-       (it used to hold fifteen 20px icons 3px apart, so a thumb pressed the wrong one or nothing).
-     - The rail is built once and left alone; it used to be torn down and rebuilt five times in the first
-       seven seconds, and a press that landed during a rebuild was lost.
-     - Each copy of an icon gets its own gradient id, so the Instagram icon no longer shows as a blank square.
-     - Copy link confirms next to the thumb, not in the bar at the top of the post. */
-  var SHORT = { copy: 'Copy link', facebook: 'Facebook', x: 'X', whatsapp: 'WhatsApp', telegram: 'Telegram', linkedin: 'LinkedIn', reddit: 'Reddit', substack: 'Substack', email: 'Email', sms: 'Message', instagram: 'Instagram', snapchat: 'Snapchat', tiktok: 'TikTok', medium: 'Medium', tumblr: 'Tumblr', threads: 'Threads', wordpress: 'WordPress' };
-  var MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#4A4540"/><circle cx="7" cy="12" r="1.7" fill="#fff"/><circle cx="12" cy="12" r="1.7" fill="#fff"/><circle cx="17" cy="12" r="1.7" fill="#fff"/></svg>';
-  function ownIds(html, tag) {
-    return html.replace(/\bid="([^"]+)"/g, 'id="$1-' + tag + '"').replace(/url\(#([^)]+)\)/g, 'url(#$1-' + tag + ')');
-  }
-  function floatCss() {
-    if (document.getElementById('kshare-v247')) return;
-    var N = '', i; for (i = 1; i <= 40; i++) N += ':not(#ks' + i + ')';
-    var S = 'html body aside.kshare-float' + N;
-    var css =
-      S + ' .kf-more{display:none!important}' +
-      '@media (max-width:700px){' +
-        S + '{max-height:none!important;overflow:visible!important;padding:3px 2px!important;gap:0!important;opacity:.78!important;background:rgba(253,251,246,.72)!important;touch-action:manipulation!important}' +
-        S + ' .kf-btn{display:none!important}' +
-        S + ' .kf-btn.kf-copy,' + S + ' .kf-btn.kf-whatsapp,' + S + ' .kf-btn.kf-facebook,' + S + ' .kf-btn.kf-x,' + S + ' .kf-btn.kf-telegram,' + S + ' .kf-more,' + S + ' .kf-cmt{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:36px!important;min-width:38px!important;flex:0 0 36px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;border-radius:10px!important;cursor:pointer!important;-webkit-tap-highlight-color:rgba(123,45,38,.12)!important;touch-action:manipulation!important}' +
-        S + ' .kf-btn svg,' + S + ' .kf-more svg,' + S + ' .kf-cmt svg{width:22px!important;height:22px!important;pointer-events:none!important}' +
-        S + ' .kf-btn:active,' + S + ' .kf-more:active{background:rgba(123,45,38,.12)!important}' +
-        S + ' .kf-sep{display:none!important}' +
-      '}' +
-      'html body .kshare-sheet{position:fixed!important;inset:0!important;z-index:2147483000!important;background:rgba(26,26,24,.38)!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;margin:0!important;padding:0!important}' +
-      'html body .kshare-sheet[hidden]{display:none!important}' +
-      'html body .kshare-sheet .kss-panel{width:100%!important;max-width:460px!important;box-sizing:border-box!important;background:#FBFAF7!important;border-radius:16px 16px 0 0!important;border:1px solid rgba(123,45,38,.2)!important;border-bottom:0!important;padding:12px 12px calc(14px + env(safe-area-inset-bottom))!important;box-shadow:0 -8px 28px rgba(26,26,24,.2)!important;font-family:var(--sans,system-ui,sans-serif)!important}' +
-      'html body .kshare-sheet .kss-top{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 4px 8px!important}' +
-      'html body .kshare-sheet .kss-top b{font:600 15px/1.2 var(--sans,system-ui,sans-serif)!important;color:#1A1A18!important}' +
-      'html body .kshare-sheet .kss-x{appearance:none!important;border:1px solid rgba(26,26,24,.2)!important;background:transparent!important;color:#1A1A18!important;border-radius:999px!important;font:500 13px/1 var(--sans,system-ui,sans-serif)!important;padding:8px 14px!important;min-height:36px!important;cursor:pointer!important}' +
-      'html body .kshare-sheet .kss-grid{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:4px 2px!important}' +
-      'html body .kshare-sheet .kss-b{appearance:none!important;border:0!important;background:transparent!important;margin:0!important;padding:6px 0 4px!important;min-height:60px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;border-radius:10px!important;cursor:pointer!important;color:#474543!important;font:500 10.5px/1.15 var(--sans,system-ui,sans-serif)!important;touch-action:manipulation!important;-webkit-tap-highlight-color:rgba(123,45,38,.12)!important}' +
-      'html body .kshare-sheet .kss-b:active,html body .kshare-sheet .kss-b:hover{background:rgba(123,45,38,.08)!important}' +
-      'html body .kshare-sheet .kss-b svg{width:34px!important;height:34px!important;display:block!important;pointer-events:none!important}' +
-      'html body .kshare-pop{position:fixed!important;left:50%!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:2147483001!important;background:#1A1A18!important;color:#FBFAF7!important;font:500 13px/1.2 var(--sans,system-ui,sans-serif)!important;padding:9px 14px!important;border-radius:999px!important;box-shadow:0 4px 14px rgba(26,26,24,.25)!important;pointer-events:none!important;opacity:0;transition:opacity .2s ease}' +
-      'html body .kshare-pop.on{opacity:1}';
-    var st = document.createElement('style'); st.id = 'kshare-v247'; st.textContent = css; document.head.appendChild(st);
-  }
-  function pop(msg) {
-    var p = document.querySelector('.kshare-pop');
-    if (!p) { p = document.createElement('div'); p.className = 'kshare-pop'; p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite'); document.body.appendChild(p); }
-    p.textContent = msg; p.classList.add('on'); clearTimeout(p._t); p._t = setTimeout(function () { p.classList.remove('on'); }, 2200);
-  }
-  function closeSheet() { var s = document.querySelector('.kshare-sheet'); if (s) s.hidden = true; }
-  function openSheet() {
-    var top = document.querySelector('.share.kshare.top .btns'); if (!top) return;
-    var s = document.querySelector('.kshare-sheet');
-    if (!s) {
-      s = document.createElement('div'); s.className = 'kshare-sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Share this article');
-      s.innerHTML = '<div class="kss-panel"><div class="kss-top"><b>Share</b><button type="button" class="kss-x">Close</button></div><div class="kss-grid"></div></div>';
-      s.addEventListener('click', function (e) { if (e.target === s || (e.target.closest && e.target.closest('.kss-x'))) closeSheet(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
-      document.body.appendChild(s);
-    }
-    var grid = s.querySelector('.kss-grid'); grid.innerHTML = '';
-    [].forEach.call(top.querySelectorAll('button[data-net]'), function (orig) {
-      var net = orig.getAttribute('data-net'), b = document.createElement('button');
-      b.type = 'button'; b.className = 'kss-b kss-' + net; b.setAttribute('aria-label', orig.getAttribute('aria-label') || ('Share ' + net));
-      b.innerHTML = ownIds(orig.innerHTML, 'sh') + '<span>' + (SHORT[net] || net) + '</span>';
-      b.addEventListener('click', function () { closeSheet(); orig.click(); if (net === 'copy') pop('Link copied'); });
-      grid.appendChild(b);
-    });
-    s.hidden = false;
-  }
   function syncFloat() {
     var fl = document.querySelector('.kshare-float'), top = document.querySelector('.share.kshare.top .btns');
     if (!fl || !top) return;
-    floatCss();
-    var origs = [].slice.call(top.querySelectorAll('button[data-net]'));
-    var sig = origs.map(function (o) { return o.getAttribute('data-net'); }).join(',');
-    if (fl.getAttribute('data-nets') === sig && fl.querySelector('.kf-more')) return;
     var sep = fl.querySelector('.kf-sep') || fl.querySelector('.kf-cmt');
-    [].forEach.call(fl.querySelectorAll('.kf-btn,.kf-more'), function (b) { b.parentNode.removeChild(b); });
-    origs.forEach(function (orig) {
+    [].forEach.call(fl.querySelectorAll('.kf-btn'), function (b) { b.parentNode.removeChild(b); });
+    [].forEach.call(top.querySelectorAll('button[data-net]'), function (orig) {
       var net = orig.getAttribute('data-net'), btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'kf-btn kf-' + net;
       btn.setAttribute('aria-label', orig.getAttribute('aria-label') || ('Share ' + net)); btn.title = orig.getAttribute('title') || ('Share ' + net);
-      btn.innerHTML = ownIds(orig.innerHTML, 'fl');
-      btn.addEventListener('click', function () { orig.click(); if (net === 'copy') pop('Link copied'); });
+      btn.innerHTML = orig.innerHTML; btn.addEventListener('click', function () { orig.click(); });
       fl.insertBefore(btn, sep || null);
     });
-    var more = document.createElement('button');
-    more.type = 'button'; more.className = 'kf-more'; more.setAttribute('aria-label', 'More ways to share'); more.title = 'More ways to share';
-    more.setAttribute('aria-haspopup', 'dialog'); more.innerHTML = MORE; more.addEventListener('click', openSheet);
-    fl.insertBefore(more, sep || null);
-    fl.setAttribute('data-nets', sig);
   }
   function run() { [].forEach.call(document.querySelectorAll('.share.kshare'), arrange); syncFloat(); }
   [300, 1200, 2500, 4500, 7000].forEach(function (t) { setTimeout(run, t); });
