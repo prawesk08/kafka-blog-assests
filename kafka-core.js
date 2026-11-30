@@ -1225,9 +1225,15 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
   document.addEventListener('click', function (e) {
     if (busy) return;
     var v = e.target && e.target.closest && e.target.closest('.kdock .kl-voice'); if (!v) return;
+    /* v245: runs in the capture phase, before the button's own handler. A tap on the symbol that is
+       not lit (both show in the stacked phone tile) is left to that button; only a tap on the lit one
+       or on the frame flips the voice. Before, the lit button switched and this handler flipped it back. */
+    var hit = e.target.closest('button');
+    if (hit && !hit.classList.contains('on')) return;
     var o = v.querySelector('button:not(.on)'); if (!o) return;
+    e.stopPropagation(); e.preventDefault();
     busy = true; try { o.click(); } finally { busy = false; }
-  });
+  }, true);
 })();
 
 /* v204: share buttons - one set, one order, top bar and floating bar alike */
