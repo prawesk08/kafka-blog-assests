@@ -11,8 +11,10 @@ document.addEventListener=function(t,f){if(t==="DOMContentLoaded"&&typeof f==="f
 window.addEventListener=function(t,f){if(t==="load"&&typeof f==="function"&&L.length<300&&mine())L.push(f);return wa.apply(window,arguments)};
 function run(f){try{f.call(window,new Event("load"))}catch(e){}}
 window.kReplay=function(){
-st.call(window,function(){L.forEach(run)},30);
-T.forEach(function(x){st.call(window,function(){run(x[0])},x[1])});
+/* each remembered step runs three times, spread out: some of them give up after a fixed number of tries counted from page load */
+[0,1500,4000].forEach(function(o){
+st.call(window,function(){L.forEach(run)},30+o);
+T.forEach(function(x){st.call(window,function(){run(x[0])},x[1]+o)})});
 I.forEach(function(x){for(var n=1;n<=14;n++)st.call(window,function(){run(x[0])},x[1]*n)});
 [60,400].forEach(function(d){st.call(window,function(){try{window.dispatchEvent(new Event("resize"))}catch(e){}},d)})};
 }catch(e){}})();
