@@ -1548,10 +1548,10 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
   var N = ':not(#d1):not(#d2):not(#d3):not(#d4):not(#d5):not(#d6):not(#d7):not(#d8):not(#d9):not(#d10)', D = 'html body .kdock' + N, S = 'html body aside.kshare-float' + N;
   /* phones: both bars the same height and the same quiet glass, a little lower; the listen bar's inner pill is no longer opaque; share icons scroll inside their half */
   css += D + ' .kd-half{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}' +
-    '@media (max-width:899px){' + D + ',' + S + '{height:calc(40px + env(safe-area-inset-bottom)*.5)!important;padding-bottom:calc(env(safe-area-inset-bottom)*.5)!important;border-radius:0!important;bottom:0!important}' +
+    '@media (max-width:700px){' + D + ',' + S + '{height:calc(40px + env(safe-area-inset-bottom)*.5)!important;padding-bottom:calc(env(safe-area-inset-bottom)*.5)!important;border-radius:0!important;bottom:0!important}' +
     S + '{overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;scrollbar-width:none!important;border-left:1px solid rgba(123,45,38,.2)!important}' +
     S + '::-webkit-scrollbar{display:none!important}}';
-  css += '@media (min-width:900px){' +
+  css += '@media (min-width:701px){' +
     D + '{left:max(20px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:250px!important;max-width:250px!important;height:32px!important;padding:0 8px!important;border:1px solid rgba(123,45,38,.25)!important;border-radius:999px!important}' +
     S + '{left:auto!important;right:max(20px,env(safe-area-inset-right))!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;height:32px!important;padding:0 10px!important;gap:2px!important;border:1px solid rgba(123,45,38,.25)!important;border-radius:999px!important;justify-content:center!important}' +
     S + ' .kf-btn,' + S + ' .kf-cmt{flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important}' +
@@ -2039,4 +2039,27 @@ window.KAFKA_LINKFIX={"/search/label/Excavating Time":"/p/sumer.html","/search/l
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runV230);
   else runV230();
   [300, 1200, 3000].forEach(function (d) { setTimeout(runV230, d); });
+})();
+
+/* v250: the listen pill and the share pill are a matched pair, and show only over the post's text.
+   - They hide above the start of the text (header, title block) and after the end of the post (footer) at every width.
+     On phones this hide rule used to lose to the rail's own opacity rule, so both stayed on screen everywhere.
+   - Phones: both rails are 30px wide and equally faint. The share icons keep their size and their order; each
+     button now fills the rail's width with no dead strip between icons, so a thumb lands on one of them.
+   - From 701px up both are the slim corner pills (listen bottom-left, share bottom-right); the full-width split bar
+     that showed between 701 and 899px is gone (see the v223 block above). */
+(function () {
+  var N = '', i; for (i = 1; i <= 40; i++) N += ':not(#kp' + i + ')';
+  var S = 'html body aside.kshare-float' + N, D = 'html body .kdock' + N;
+  var css =
+    'html.k-prehide body aside.kshare-float' + N + ',html.k-endhide body aside.kshare-float' + N + ',html.k-prehide body .kdock' + N + ',html.k-endhide body .kdock' + N + '{opacity:0!important;pointer-events:none!important}' +
+    '@media (max-width:700px){' +
+      S + ',' + D + '{width:30px!important;min-width:30px!important;max-width:30px!important;box-sizing:border-box!important;opacity:.5!important}' +
+      S + '{padding:5px 0!important;gap:0!important;align-items:center!important}' +
+      S + ' .kf-btn,' + S + ' .kf-cmt{width:28px!important;min-width:28px!important;height:23px!important;flex:0 0 23px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;touch-action:manipulation!important}' +
+      S + ' .kf-btn svg,' + S + ' .kf-cmt svg{pointer-events:none!important}' +
+      S + ':active,' + D + ':active{opacity:1!important}' +
+      'html.k-prehide body aside.kshare-float' + N + ',html.k-endhide body aside.kshare-float' + N + ',html.k-prehide body .kdock' + N + ',html.k-endhide body .kdock' + N + '{opacity:0!important;pointer-events:none!important}' +
+    '}';
+  var st = document.createElement('style'); st.id = 'k250-css'; st.textContent = css; (document.head || document.documentElement).appendChild(st);
 })();
