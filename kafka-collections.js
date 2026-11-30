@@ -979,7 +979,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
  function run(){var a=av();[].forEach.call(document.querySelectorAll('.kxs3>.kx-tile .kx-tx'),function(tx){
   if(tx.querySelector('.kx-meta'))return;var d=tx.querySelector('p.d');var m=document.createElement('div');m.className='kx-meta';
   if(d){tx.insertBefore(m,d);m.appendChild(d)}else tx.appendChild(m);
-  var b=document.createElement('span');b.className='kx-by';b.innerHTML=(a?'<img alt="" src="'+a+'">':'')+'<span>बासभ</span>';m.appendChild(b)})}
+  var b=document.createElement('span');b.className='kx-by';b.innerHTML=(a?'<img alt="" loading="lazy" decoding="async" src="'+a+'">':'')+'<span>बासभ</span>';m.appendChild(b)})}
  var t;function sched(){clearTimeout(t);t=setTimeout(run,150)}
  run();[500,1500,3500,7000].forEach(function(x){setTimeout(run,x)});
  if(window.MutationObserver)new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
