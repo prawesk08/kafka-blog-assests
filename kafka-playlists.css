@@ -1,4 +1,4 @@
-/* kafka-playlists.css v4: Watch & Listen page. Slim photo rows on a photo-tinted canvas, gold numbers, soft red only. */
+/* kafka-playlists.css v5: Watch & Listen page. Slim photo rows on a photo-tinted canvas, gold numbers, soft red only. */
 #kplaylists{--kp-ink:#1f1a14;--kp-mute:#6b5f52;--kp-red:#a8665b;--kp-gold:#b8904a;--kp-line:rgba(123,45,38,.14);--kp-card:rgba(248,242,231,.5);font-family:var(--sans,'Inter',system-ui,sans-serif)!important;color:var(--kp-ink)!important;padding-bottom:84px!important}
 #kplaylists *{box-sizing:border-box!important}
 #kplaylists button{font:inherit!important;color:inherit!important;cursor:pointer!important}
@@ -149,4 +149,14 @@
 @media (max-width:640px){
   #kplaylists .kpl-sec-head p{grid-column:1/-1!important;grid-row:2!important}
   #kplaylists .kpl-sec-ctl{grid-column:1/-1!important;grid-row:3!important;justify-self:stretch!important;justify-content:space-between!important;margin-top:4px!important}
+}
+
+/* v5: the language and voice switches always share one row; on phones the voice switch drops the word "voice" to fit */
+#kplaylists .kpl-sws{flex-wrap:nowrap!important}
+#kplaylists .kpl-langsw{flex:0 0 auto!important}
+#kplaylists .kpl-langsw button{white-space:nowrap!important}
+@media (max-width:640px){
+#kplaylists .kpl-head .kpl-sws{flex:1 1 100%!important;width:100%!important;justify-content:space-between!important;gap:6px!important}
+#kplaylists .kpl-langsw button{padding:6px 9px!important;font-size:12px!important}
+#kplaylists .kpl-voicesw .kpl-vw{display:none!important}
 }

@@ -1,4 +1,4 @@
-/* kafka-playlists.js v10
+/* kafka-playlists.js v11
    Curated listening and watching playlists for kafka.blog.
    Mounts into any element with id="kplaylists" (the Watch & Listen page).
    Data is read live, so new posts join their playlist on their own:
@@ -159,8 +159,8 @@
   function voiceSwitch(){
     var ne = state.lang === "ne";
     return '<div class="kpl-langsw kpl-voicesw" role="group" aria-label="' + (ne ? "वाचकको स्वर" : "Narrator voice") + '">' +
-      '<button type="button" data-voice="f"' + (state.voice === "f" ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>♀ ' + (ne ? "महिला स्वर" : "Female voice") + '</button>' +
-      '<button type="button" data-voice="m"' + (state.voice === "m" ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>♂ ' + (ne ? "पुरुष स्वर" : "Male voice") + '</button>' +
+      '<button type="button" data-voice="f"' + (state.voice === "f" ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>♀ ' + (ne ? 'महिला<span class="kpl-vw"> स्वर</span>' : 'Female<span class="kpl-vw"> voice</span>') + '</button>' +
+      '<button type="button" data-voice="m"' + (state.voice === "m" ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>♂ ' + (ne ? 'पुरुष<span class="kpl-vw"> स्वर</span>' : 'Male<span class="kpl-vw"> voice</span>') + '</button>' +
     '</div>';
   }
   function setVoice(v){
