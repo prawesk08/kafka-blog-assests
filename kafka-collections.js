@@ -660,7 +660,7 @@ window.kTiny=window.kTiny||function(u,n){
   /* every post, not just the handful the server renders: recent = newest first, read = the ranked list */
   function fullTiles(m,kind){
     var paths=[],seen={};
-    if(kind==='read'){var ol=[].filter.call(document.querySelectorAll('.three ol.klist'),function(o){return o.children.length>30||(o.__kpaths&&o.__kpaths.length>30)})[0];if(!ol)return null;(ol.__kpaths&&ol.__kpaths.length>ol.children.length?ol.__kpaths:[].map.call(ol.children,function(li){var a=li.querySelector('a[href$=".html"]');return a?path(a.href):''})).forEach(function(u){if(u&&m['t:'+u]&&!seen[u]){seen[u]=1;paths.push(u)}})}
+    if(kind==='read'){/* the ranked Most read list, not whichever long list comes first (that was Recent) */var big=function(o){return o.children.length>30||(o.__kpaths&&o.__kpaths.length>30)};var ol=[].filter.call(document.querySelectorAll('#kafka-top ol.klist'),big)[0]||[].filter.call(document.querySelectorAll('.three ol.klist'),big)[0];if(!ol)return null;(ol.__kpaths&&ol.__kpaths.length>ol.children.length?ol.__kpaths:[].map.call(ol.children,function(li){var a=li.querySelector('a[href$=".html"]');return a?path(a.href):''})).forEach(function(u){if(u&&m['t:'+u]&&!seen[u]){seen[u]=1;paths.push(u)}})}
     else{Object.keys(m).forEach(function(k){if(k.indexOf('d:')===0&&m['t:'+k.slice(2)])paths.push(k.slice(2))});paths.sort(function(a,b){return String(m['d:'+b]).localeCompare(String(m['d:'+a]))})}
     if(paths.length<2)return null;
     return paths.map(function(u){
