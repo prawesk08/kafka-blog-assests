@@ -1,3 +1,5 @@
+/* v129: thumbnails come in three widths, the browser picks one by the size it is actually shown at (sizes=auto) */
+function kss(u){if(!/=w480-rw$/.test(u))return'';var b=u.replace(/=w480-rw$/,'');return' srcset="'+b+'=w160-rw 160w, '+b+'=w240-rw 240w, '+b+'=w480-rw 480w" sizes="auto, 100vw"'}
 /* kafka-collections.js v2
    1. gives each list block (ol.klist, ol.kser-items rows, article.kcard) its featured photo as --kbg, for the blurred photo canvas
    2. series carousel cards on post pages (.kser-deck .kser-card) get --kbg the same way
@@ -633,7 +635,7 @@ window.kTiny=window.kTiny||function(u,n){
     [].forEach.call(document.querySelectorAll('.three .col ol.klist'),function(ol){
       ol.classList.add('kxs');
       [].forEach.call(ol.children,function(li){if(li.tagName!=='LI'||li.querySelector('.kx-pn'))return;var a=li.querySelector('a.tt');if(!a)return;
-        var img=li.querySelector('a.pic img');if(img&&/=w\d+-rw/.test(img.src))img.src=img.src.replace(/=w\d+-rw/,'=w480-rw');
+        var img=li.querySelector('a.pic img');if(img&&/=w\d+-rw/.test(img.src))img.src=img.src.replace(/=w\d+-rw/,'=w240-rw');
         var s=snip(m[path(a.href)]);if(!s)s='';var dv=li.querySelector(':scope>div');var cat=m['cat:'+path(a.href)];if(dv&&!dv.querySelector('.kx-sn')){if(s){var sn=document.createElement('p');sn.className='kx-sn';sn.textContent=s.length>96?s.slice(0,s.lastIndexOf(' ',96)||96)+'\u2026':s;a.insertAdjacentElement('afterend',sn)}}if(cat&&!li.querySelector('.kx-cat')){var cc=document.createElement('span');cc.className='kx-cat';cc.textContent=cat;li.appendChild(cc)}panel(li,s?'<p>'+esc(s)+'</p>':'<p></p>',a.href)})});
     [].forEach.call(document.querySelectorAll('.kstart5>a.k5'),function(a){if(a.querySelector(':scope>.kx-pn'))return;var u=path(a.href),sm=snip(m[u]),b=a.querySelector('.k5-b'),t=a.querySelector('.k5-t'),im=a.querySelector('.k5-img');
       if(im&&im.style.backgroundImage)im.style.backgroundImage=im.style.backgroundImage.replace(/=w\d+-rw/,'=w480-rw');
@@ -665,7 +667,7 @@ window.kTiny=window.kTiny||function(u,n){
       var href=location.origin+u,title=m['t:'+u],sm=(m[u]||'').replace(/\s+/g,' ').trim(),cut=sm.length>96?sm.slice(0,sm.lastIndexOf(' ',96)||96)+'…':sm;
       var long=sm.length>230?(function(){var c=sm.slice(0,230),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '),c.lastIndexOf('? '));return i>110?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'})():sm;
       var cat=m['cat:'+u]||'',src=m['i:'+u]||'',ne=/[ऀ-ॿ]/.test(title);
-      return '<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'">':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(href)+'">Read ›</a></div></article>'});
+      return '<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'"'+kss(src)+'>':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(href)+'">Read ›</a></div></article>'});
   }
   function path(h){try{return new URL(h,location.origin).pathname}catch(e){return ''}}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
@@ -689,7 +691,7 @@ window.kTiny=window.kTiny||function(u,n){
           var long=sm.length>230?(function(){var c=sm.slice(0,230),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '),c.lastIndexOf('? '));return i>110?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'})():sm;
           var cat=m['cat:'+u]||'';var chip=a.querySelector('.chip');if(!cat&&chip)cat=chip.textContent.trim();
           var ne=/[ऀ-ॿ]/.test(title);
-          tiles.push('<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(l.href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'">':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(l.href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(l.href)+'">Read ›</a></div></article>')});
+          tiles.push('<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(l.href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'"'+kss(src)+'>':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(l.href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(l.href)+'">Read ›</a></div></article>')});
         if(!pin){var full=fullTiles(m,/most read/i.test(h.textContent||'')?'read':'recent');if(full&&full.length>tiles.length)tiles=full}
         if(tiles.length<2)return;
         var sh=document.createElement('div');sh.className='kxs3';sh.innerHTML=tiles.join('');sh.setAttribute('data-n',tiles.length);
@@ -731,7 +733,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
         var long=sm.length>230?(function(){var c=sm.slice(0,230),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('। '),c.lastIndexOf('? '));return i>110?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'})():sm;
         var chip=a.querySelector('.chip');var cat=chip?chip.textContent.trim():(m['cat:'+u]||'');
         var ne=/[ऀ-ॿ]/.test(title);
-        tiles.push('<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(l.href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'">':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(l.href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(l.href)+'">Read ›</a></div></article>')});
+        tiles.push('<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(l.href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'"'+kss(src)+'>':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(l.href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(l.href)+'">Read ›</a></div></article>')});
       if(tiles.length<2)return;
       var sh=document.createElement('div');sh.className='kxs3 kxl';sh.innerHTML=tiles.join('');sh.setAttribute('data-n',tiles.length);
       cs[0].insertAdjacentElement('beforebegin',sh);
@@ -833,7 +835,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
         var sub=l.querySelector('.kt-sub,.kt-dek,p:not(.kser-date)');var sm=(sub?sub.textContent:'').replace(/\s+/g,' ').trim();var cut=sm.length>96?sm.slice(0,sm.lastIndexOf(' ',96)||96)+'…':sm;
         var dt=l.querySelector('.kser-date span');var dd=(dt?dt.textContent:'').replace(/\s+/g,' ').trim();dd=dd.split('\u00b7')[0].replace(/^\d+\s+/,'').replace(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/,'$1').trim();var ne=l.getAttribute('lang')==='ne'||/[ऀ-ॿ]/.test(title);
         var long=sm.length>230?sm.slice(0,sm.lastIndexOf(' ',230))+'…':sm;
-        return '<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'">':'')+'</a><span class="kx-cat">'+(ne?'नेपाली':'English')+'</span><div class="kx-tx"><a class="tt" href="'+esc(href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(dd)+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(href)+'">Read ›</a></div></article>'}).join('');
+        return '<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'"'+kss(src)+'>':'')+'</a><span class="kx-cat">'+(ne?'नेपाली':'English')+'</span><div class="kx-tx"><a class="tt" href="'+esc(href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(dd)+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(href)+'">Read ›</a></div></article>'}).join('');
       html+='<section class="kx-topic" id="kxt-'+t.k+'" style="--tc:'+t.c+'"><header class="kx-th"><span class="kx-tg">'+t.g+'</span><div class="kx-tt"><h2>'+esc(t.t)+' <em lang="ne">'+esc(t.n)+'</em></h2><p>'+esc(t.b)+'</p></div><span class="kx-tc">'+b.length+'</span></header><div class="kxs3 kxt" data-n="'+b.length+'">'+tiles+'</div></section>';
       nav+='<a href="#kxt-'+t.k+'" style="--tc:'+t.c+'"><i>'+t.g+'</i>'+esc(t.t)+' <b>'+b.length+'</b></a>'});
     var wrap=document.createElement('div');wrap.className='kx-topics';wrap.innerHTML='<nav class="kx-tnav" aria-label="Topics">'+nav+'</nav>'+html;
