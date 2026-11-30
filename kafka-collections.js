@@ -704,8 +704,8 @@ window.kTiny=window.kTiny||function(u,n){
 var k=0,t=setInterval(function(){more();if(++k>40)clearInterval(t)},600);document.addEventListener('click',function(){setTimeout(more,200)},true)})();
 
 /* v34b: scroll hint */
-(function(){function setup(s){if(s.__kxh)return;s.__kxh=1;var pg=document.createElement('div');pg.className='kx-pg';pg.innerHTML='<i></i>';s.parentNode.insertBefore(pg,s.nextSibling);var bar=pg.firstChild;function upd(){var w=s.scrollWidth,c=s.clientWidth;if(w<=c+4){s.classList.remove('kx-sc');pg.style.display='none';return}pg.style.display='';s.classList.add('kx-sc');var m=w-c,p=s.scrollLeft/m;s.classList.toggle('kx-start',s.scrollLeft<4);s.classList.toggle('kx-end',s.scrollLeft>m-4);var f=Math.max(.15,c/w);bar.style.width=(f*100)+'%';bar.style.marginLeft=(p*(1-f)*100)+'%'}s.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);s.__kxu=upd;upd()}
-function all(){try{document.querySelectorAll('.three .col ol.klist.kxs,.kstart5,.kxs3').forEach(function(s){setup(s);s.__kxu&&s.__kxu()})}catch(e){}}
+(function(){function setup(s){if(s.__kxh)return;s.__kxh=1;var pg=document.createElement('div');pg.className='kx-pg';pg.innerHTML='<i></i>';s.parentNode.insertBefore(pg,s.nextSibling);var bar=pg.firstChild;function rd(){return [s.scrollWidth,s.clientWidth,s.scrollLeft]}function wr(v){var w=v[0],c=v[1],l=v[2];if(w<=c+4){s.classList.remove('kx-sc');pg.style.display='none';return}pg.style.display='';s.classList.add('kx-sc');var m=w-c,p=l/m;s.classList.toggle('kx-start',l<4);s.classList.toggle('kx-end',l>m-4);var f=Math.max(.15,c/w);bar.style.width=(f*100)+'%';bar.style.marginLeft=(p*(1-f)*100)+'%'}function upd(){wr(rd())}s.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);s.__kxu=upd;s.__kxr=rd;s.__kxw=wr}
+function all(){try{/* v131 (speed): every strip is measured first, then every strip updated; doing them one by one made the browser lay the page out once per strip */var a=document.querySelectorAll('.three .col ol.klist.kxs,.kstart5,.kxs3'),V=[],i;for(i=0;i<a.length;i++)setup(a[i]);for(i=0;i<a.length;i++)V[i]=a[i].__kxr?a[i].__kxr():null;for(i=0;i<a.length;i++){if(V[i]&&a[i].__kxw)a[i].__kxw(V[i]);else a[i].__kxu&&a[i].__kxu()}}catch(e){}}
 var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
 
 /* v38: label / search / series list pages become the same soft tile grid */
@@ -1058,7 +1058,7 @@ var k=0,t=setInterval(function(){all();if(++k>40)clearInterval(t)},700)})();
 s();document.addEventListener('DOMContentLoaded',s);window.addEventListener('load',s);var t;try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(s,120)}).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
 
 /* v107 size hover text to the panel height */
-(function(){function f(){var a=document.querySelectorAll('.kx-pn');for(var i=0;i<a.length;i++){var p=a[i],h=p.clientHeight;if(!h)continue;var fs=h>150?13:h>110?12:h>75?10.5:9.5,ln=Math.max(2,Math.floor((h-30)/(fs*1.35)));p.style.setProperty('--fs',fs+'px');p.style.setProperty('--ln',ln)}}
+(function(){function f(){var a=document.querySelectorAll('.kx-pn'),H=[],i;/* v131 (speed): all heights are read first, then all sizes written; reading and writing panel by panel made the browser lay the whole page out once per panel */for(i=0;i<a.length;i++)H[i]=a[i].clientHeight;for(i=0;i<a.length;i++){var p=a[i],h=H[i];if(!h)continue;var fs=h>150?13:h>110?12:h>75?10.5:9.5,ln=Math.max(2,Math.floor((h-30)/(fs*1.35)));if(p.__kfs===fs&&p.__kln===ln)continue;p.__kfs=fs;p.__kln=ln;p.style.setProperty('--fs',fs+'px');p.style.setProperty('--ln',ln)}}
 f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEventListener('resize',f);var t;try{new MutationObserver(function(){clearTimeout(t);t=setTimeout(f,200)}).observe(document.body,{childList:true,subtree:true})}catch(e){}document.addEventListener('pointerover',f,{passive:true})})();
 
 /* v108 hide language switch when a page has only one language (e.g. the English or Nepali category) */
@@ -1139,13 +1139,17 @@ f();window.addEventListener('load',function(){setTimeout(f,300)});window.addEven
 (function(){
  function P(e,o){for(var k in o)e.style.setProperty(k,o[k],'important')}
  function bgOf(h){
-  var v=getComputedStyle(h).getPropertyValue('--pbg').trim();if(v)return v;
+  /* v131 (speed): the tile's own inline value first; asking the browser for the computed one after each write restyled the page per tile */
+  var v=(h.style.getPropertyValue('--pbg')||'').trim();if(v)return v;
+  v=getComputedStyle(h).getPropertyValue('--pbg').trim();if(v)return v;
   var im=h.querySelector('a.kx-cv img,a.pic img,.kser-pic img,img');var u=im&&(im.currentSrc||im.getAttribute('src')||'');
   if(!u){var k=h.querySelector('.k5-img');var m=k&&/url\(["']?([^"')]+)/.exec(k.style.backgroundImage||'');u=m&&m[1]}
   if(u){v='url("'+u.replace(/"/g,'%22')+'")';h.style.setProperty('--pbg',v);return v}return ''}
  function one(p){
   var h=p.parentElement;if(!h||!h.classList.contains('kx-host'))return;
   var bg=bgOf(h);
+  /* v131 (speed): a panel already dressed, with the same contents, is left alone */
+  var sg=p.getElementsByTagName('*').length;if(p.__kpd===sg)return;p.__kpd=sg;
   P(p,{background:'#2a211c',isolation:'isolate',overflow:'hidden','justify-content':'center','align-items':'center','text-align':'center',padding:'10px 14px','-webkit-backdrop-filter':'none','backdrop-filter':'none','box-shadow':'none',color:'#fff'});
   var b=p.querySelector('b');if(b)P(b,{color:'#ffd9a0','text-align':'center'});
   var t=p.querySelectorAll('p');for(var i=0;i<t.length;i++)P(t[i],{color:'#fff','text-align':'center','font-size':'var(--fs,13px)','line-height':'1.45','-webkit-line-clamp':'var(--ln,4)'});
