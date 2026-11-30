@@ -660,7 +660,7 @@ window.kTiny=window.kTiny||function(u,n){
   /* every post, not just the handful the server renders: recent = newest first, read = the ranked list */
   function fullTiles(m,kind){
     var paths=[],seen={};
-    if(kind==='read'){var ol=[].filter.call(document.querySelectorAll('.three ol.klist'),function(o){return o.children.length>30})[0];if(!ol)return null;[].forEach.call(ol.children,function(li){var a=li.querySelector('a[href$=".html"]');if(a){var u=path(a.href);if(m['t:'+u]&&!seen[u]){seen[u]=1;paths.push(u)}}})}
+    if(kind==='read'){var ol=[].filter.call(document.querySelectorAll('.three ol.klist'),function(o){return o.children.length>30||(o.__kp&&o.__kp.length>30)})[0];if(!ol)return null;(ol.__kp&&ol.__kp.length>ol.children.length?ol.__kp:[].map.call(ol.children,function(li){var a=li.querySelector('a[href$=".html"]');return a?path(a.href):''})).forEach(function(u){if(u&&m['t:'+u]&&!seen[u]){seen[u]=1;paths.push(u)}})}
     else{Object.keys(m).forEach(function(k){if(k.indexOf('d:')===0&&m['t:'+k.slice(2)])paths.push(k.slice(2))});paths.sort(function(a,b){return String(m['d:'+b]).localeCompare(String(m['d:'+a]))})}
     if(paths.length<2)return null;
     return paths.map(function(u){
@@ -694,7 +694,10 @@ window.kTiny=window.kTiny||function(u,n){
           tiles.push('<article class="kx-tile kx-host"'+(ne?' lang="ne"':'')+'><a class="kx-cv" href="'+esc(l.href)+'" aria-label="'+esc(title)+'">'+(src?'<img alt="" loading="lazy" src="'+esc(src)+'">':'')+'</a>'+(cat?'<span class="kx-cat">'+esc(cat)+'</span>':'')+'<div class="kx-tx"><a class="tt" href="'+esc(l.href)+'">'+esc(title)+'</a>'+(cut?'<p class="kx-sn">'+esc(cut)+'</p>':'')+'<p class="d">'+esc(fmt(m['d:'+u])||'')+'</p></div><div class="kx-pn"><b>What you’ll find</b><p>'+esc(long)+'</p><a class="kx-go" href="'+esc(l.href)+'">Read ›</a></div></article>')});
         if(!pin){var full=fullTiles(m,/most read/i.test(h.textContent||'')?'read':'recent');if(full&&full.length>tiles.length)tiles=full}
         if(tiles.length<2)return;
-        var sh=document.createElement('div');sh.className='kxs3';sh.innerHTML=tiles.join('');sh.setAttribute('data-n',tiles.length);
+        /* long strips: the first tiles at load, the rest when the reader first touches the page */
+        var KN=10,rest=(!pin&&window.kWake&&tiles.length>KN+6)?tiles.slice(KN):null;
+        var sh=document.createElement('div');sh.className='kxs3';sh.innerHTML=(rest?tiles.slice(0,KN):tiles).join('');sh.setAttribute('data-n',tiles.length);
+        if(rest)window.kWake.then(function(){sh.insertAdjacentHTML('beforeend',rest.join(''));var tell=function(){try{window.dispatchEvent(new Event('kafka:items'));window.dispatchEvent(new Event('resize'));sh.dispatchEvent(new Event('scroll'))}catch(e){}};tell();[400,1500,4000].forEach(function(t){setTimeout(tell,t)})});
         h.setAttribute('data-kx3','1');h.insertAdjacentElement('afterend',sh);if(pin){var h2=h.querySelector('h2 span,h2');if(h2){var tn=[].filter.call(h2.childNodes,function(x){return x.nodeType===3&&x.textContent.trim()})[0];if(h2.querySelector('span')&&h2.querySelector('span').children.length===0)h2.querySelector('span').textContent='Featured & pinned';else if(tn)tn.textContent='Featured & pinned'}var fh=[].filter.call(document.querySelectorAll('.sec-h'),function(x){return /^featured$/i.test((x.textContent||'').trim())})[0];if(fh){fh.classList.add('kx-hid')}if(feat)feat.classList.add('kx-hid')}
         sibs.forEach(function(c){if(c.matches('article.krow,.sq-grid,.wheel-plane,.pin-pair'))c.classList.add('kx-hid')});
       })})}
