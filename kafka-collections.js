@@ -338,8 +338,19 @@ window.kTiny=window.kTiny||function(u,n){
   var FILM_SVG='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"></path></svg>';
   function kInPost(b){if(b.closest('li,a.k5,.kcard,article.kps,article.plane,.kser-items,.related,.side,.three,.kstart3,.kstart5'))return false;return !!b.closest('.prose,.poem-body,.post-body,.kshare,.kshare-float,.kpost-head,.post-header,article.post')}
   function filmButtons(){
-    var sh=Array.prototype.filter.call(document.querySelectorAll('.kact-share'),function(b){return !kInPost(b)});if(!sh.length)return;
+    var sh=Array.prototype.filter.call(document.querySelectorAll('.kact-share'),function(b){return !kInPost(b)});
+    /* v136: blocks the site build put in the page carry film icons decided at build time (marked data-kfb); decide them again here from the real film list */
+    var bk=Array.prototype.slice.call(document.querySelectorAll('.kfilm-btn[data-kfb]'));
+    if(!sh.length&&!bk.length)return;
     kFilmList().then(function(m){
+      bk.forEach(function(v){
+        if(!v.hasAttribute('data-kfb'))return;v.removeAttribute('data-kfb');
+        var a=v.closest('a[href]')||((v.closest('li,article')||{querySelector:function(){return null}}).querySelector('a[href]:not(.chip)')),u=(v.getAttribute('data-to')||'').split('#')[0]||(a&&a.getAttribute('href'))||'',p=u.replace(/^https?:\/\/[^\/]+/,'').split(/[?#]/)[0],has=!!(p&&m[p]),was=!v.classList.contains('is-off');
+        if(has===was)return;
+        var sp=v.querySelector('span');if(sp)sp.textContent=has?'Film':'Film soon';
+        if(has){v.classList.remove('is-off');v.removeAttribute('aria-hidden');if(v.tagName==='BUTTON')v.disabled=false;else v.setAttribute('role','link');v.tabIndex=0;v.setAttribute('data-to',p+'#kfilm');v.title='Watch the film';v.setAttribute('aria-label','Watch the film')}
+        else{v.classList.add('is-off');v.removeAttribute('data-to');v.removeAttribute('role');v.removeAttribute('aria-label');v.title='Film coming later';v.setAttribute('aria-hidden','true');v.tabIndex=-1;if(v.tagName==='BUTTON')v.disabled=true}
+      });
       Array.prototype.forEach.call(document.querySelectorAll('.kact-share'),function(b){
         if(kInPost(b)||!b.parentNode)return;
         var a=b.closest('a[href]')||((b.closest('li,article')||{querySelector:function(){return null}}).querySelector('a[href]:not(.chip)')),u=b.getAttribute('data-url')||(a&&a.getAttribute('href'))||'',p=u.replace(/^https?:\/\/[^\/]+/,'').split(/[?#]/)[0],has=!!(p&&m[p]);
