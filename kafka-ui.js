@@ -184,7 +184,7 @@ window.kTiny=window.kTiny||function(u,n){
       if(!t||t.length>64||!reFaq.test(t))return;
       var nodes=[],cur=el.nextElementSibling;
       while(cur){
-        if(cur.tagName==='H2'||cur.tagName==='DETAILS'||(cur.classList&&(cur.classList.contains('kalso-card')||cur.classList.contains('kser-bot')||cur.classList.contains('end-doodle'))))break;
+        if(cur.tagName==='H2'||cur.tagName==='DETAILS'||cur.tagName==='ASIDE'||(cur.classList&&(cur.classList.contains('kalso-card')||cur.classList.contains('kser-bot')||cur.classList.contains('end-doodle')||cur.classList.contains('kafka-readalso')||cur.classList.contains('kx-shelf')||cur.classList.contains('kcm'))))break;
         nodes.push(cur);cur=cur.nextElementSibling;
       }
       if(!nodes.length)return;
