@@ -1004,6 +1004,8 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
         break;
       }
       if(cur.classList&&(cur.classList.contains('kser-bot')||cur.classList.contains('end-doodle')))break;
+      /* Read also, On my shelf and the comments are not part of the FAQ: leave them outside the pull-down */
+      if(cur.tagName==='ASIDE'||cur.tagName==='DETAILS'||(cur.classList&&(cur.classList.contains('kafka-readalso')||cur.classList.contains('kx-shelf')||cur.classList.contains('kalso-card')||cur.classList.contains('kcm'))))break;
       nodes.push(cur);
       cur=cur.nextElementSibling;
     }
@@ -1307,7 +1309,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       var nodes=[];
       var cur=el.nextElementSibling;
       while(cur){
-        if(cur.tagName==='H2'||cur.tagName==='DETAILS'||(cur.classList&&(cur.classList.contains('kalso-card')||cur.classList.contains('kfaq-box')||cur.classList.contains('kser-bot')||cur.classList.contains('end-doodle'))))break;
+        if(cur.tagName==='H2'||cur.tagName==='DETAILS'||(cur.classList&&(cur.classList.contains('kalso-card')||cur.classList.contains('kfaq-box')||cur.classList.contains('kser-bot')||cur.classList.contains('end-doodle')||cur.classList.contains('kafka-readalso')||cur.classList.contains('kx-shelf')||cur.classList.contains('kcm')))||cur.tagName==='ASIDE')break;
         nodes.push(cur);
         cur=cur.nextElementSibling;
       }
