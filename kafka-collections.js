@@ -288,46 +288,77 @@ window.kTiny=window.kTiny||function(u,n){
   function kTop(e){return e.getBoundingClientRect().top}
   function kH(e){return e?e.getBoundingClientRect().height:0}
   function kOneCol(cols){var xs=cols.filter(function(c){return c.length}).map(function(c){return Math.round(c[0].getBoundingClientRect().left)});return xs.length<2||xs.every(function(x){return x===xs[0]})}
-  /* sizes go into one generated stylesheet (nth-child paths), so scripts that rewrite a row's style attribute or rebuild it can't undo them */
-  var kSheet=null,kRules=[];
-  function kPath(e,stop){var p=[];while(e&&e!==stop&&e.parentElement){var i=Array.prototype.indexOf.call(e.parentElement.children,e)+1;p.unshift(e.tagName.toLowerCase()+':nth-child('+i+')');e=e.parentElement}return stop.className.split(/\s+/).filter(Boolean).map(function(c){return '.'+c}).join('').replace(/^/,'html body ')+'>'+p.join('>')}
+  /* sizes go into one generated stylesheet (nth-child paths), so scripts that rewrite a row's style attribute or rebuild it can't undo them.
+     v137: rewriting that sheet restyles the whole page (about 60 ms on the desktop homepage, and one pass rewrote it seven times). The sheet now holds only
+     the shape of the rules: the numbers live in custom properties on the block itself and the rules switch on with a data-kon attribute on it, so a pass
+     touches just that block. The sheet text changes only when the set of rows changes. */
+  var kSheet=null,kRules=[],kVars=[],kRoots=[];
+  function kPath(e,stop,flag){var p=[];while(e&&e!==stop&&e.parentElement){var i=Array.prototype.indexOf.call(e.parentElement.children,e)+1;p.unshift(e.tagName.toLowerCase()+':nth-child('+i+')');e=e.parentElement}return 'html body '+stop.className.split(/\s+/).filter(Boolean).map(function(c){return '.'+c}).join('')+'['+(flag||'data-kon')+']'+(p.length?'>'+p.join('>'):'')}
+  function kVar(root,v){var n='--kr'+kVars.length;kVars.push([root,n,v]);return 'var('+n+')'}
   function kRule(e,root,decl,tail){kRules.push(kPath(e,root)+(tail||'')+'{'+decl+'}')}
-  function kFlush(){if(!kSheet){kSheet=document.createElement('style');kSheet.id='k-even-rows';document.head.appendChild(kSheet)}var t=kRules.join('\n');if(kSheet.textContent!==t)kSheet.textContent=t}
-  function kSet(cols,H,root){cols.forEach(function(c){c.forEach(function(e,i){if(e&&H[i]>kH(e)+0.5){kRule(e,root,'min-height:'+H[i].toFixed(2)+'px!important');kRule(e,root,'align-self:stretch!important;justify-content:space-between!important','>.k5-b')}})})}
+  function kPx(root,h){return kVar(root,(+h).toFixed(2)+'px')}
+  function kOff(){kRoots.forEach(function(r){r.removeAttribute('data-kon')})}
+  function kFlush(extra){if(!kSheet){kSheet=document.createElement('style');kSheet.id='k-even-rows';document.head.appendChild(kSheet)}
+    var t=(extra?[extra]:[]).concat(kRules).join('\n');if(kSheet.textContent!==t)kSheet.textContent=t;
+    kVars.forEach(function(x){if(x[0].style.getPropertyValue(x[1])!==x[2])x[0].style.setProperty(x[1],x[2])});
+    kRoots.forEach(function(r){if(kRules.length)r.setAttribute('data-kon','');else r.removeAttribute('data-kon')})}
+  function kSet(cols,H,root){cols.forEach(function(c){c.forEach(function(e,i){if(e&&H[i]>kH(e)+0.5){kRule(e,root,'min-height:'+kPx(root,H[i])+'!important');kRule(e,root,'align-self:stretch!important;justify-content:space-between!important','>.k5-b')}})})}
   function rowSync(){
-    kRules=[];if(kSheet)kSheet.textContent='';
-    if(window.innerWidth<=700){kFlush();return}
-    var k3=document.querySelector('.kstart3');
-    if(k3){var c3=Array.prototype.map.call(k3.querySelectorAll(':scope>.k3col'),function(c){return Array.prototype.slice.call(c.querySelectorAll(':scope>.k5'))});
-      if(!kOneCol(c3)){var n3=Math.max.apply(null,c3.map(function(c){return c.length})),H3=[];for(var i=0;i<n3;i++){H3[i]=0;c3.forEach(function(c){H3[i]=Math.max(H3[i],kH(c[i]))})}kSet(c3,H3,k3)}}
-    var th=document.querySelector('.three'),cs=th?th.querySelectorAll(':scope>.col'):[];
+    var k3=document.querySelector('.kstart3'),th=document.querySelector('.three'),cs=th?th.querySelectorAll(':scope>.col'):[];
+    kOff();kRules=[];kVars=[];kRoots=[k3,th].filter(Boolean);
+    if(window.innerWidth<=700){if(th)th.removeAttribute('data-kc');return}
+    var L=[],R=[],S=[],A=null,Y=[];
     if(cs.length===3){
-      var L=Array.prototype.slice.call(cs[0].querySelectorAll('ol.klist>li')),R=Array.prototype.slice.call(cs[2].querySelectorAll('ol.klist>li'));
-      var S=Array.prototype.slice.call(cs[1].querySelectorAll('.kserlist>.kser-row')),A=cs[1].querySelector('.karchive'),Y=A?Array.prototype.slice.call(A.querySelectorAll(':scope>.ka-year')):[],list=cs[1].querySelector('.kserlist');
-      if(L.length&&R.length&&!kOneCol([L,R])){
-        /* the side columns set the block's height; the middle column fits itself to their rows */
-        kRule(cs[1],th,'contain:size!important');kFlush();
-        var n=Math.max(L.length,R.length),off=n-S.length,mid=off>=1&&S.length&&A&&A.classList.contains('folded')&&Y.length;
-        var H=[];for(var j=0;j<n;j++)H[j]=Math.max(kH(L[j]),kH(R[j]));
-        kSet([L,R],H,th);kFlush();
-        if(mid){
-          S.forEach(function(e,i){var h=kH(L[i+off]).toFixed(2);kRule(e,th,'height:'+h+'px!important;min-height:'+h+'px!important')});
-          var ah=Math.max(40,L[off-1].getBoundingClientRect().bottom-kTop(L[0]));
-          kRule(A,th,'display:flex!important;flex-direction:column!important;height:'+ah.toFixed(2)+'px!important');
-          Y.forEach(function(y){kRule(y,th,'min-height:0!important;height:'+(ah/Y.length).toFixed(2)+'px!important')});
-          kFlush();
-          if(list){var m=0,base=kRules.length;for(var k=0;k<3;k++){var d=kTop(L[off])-kTop(S[0]);if(Math.abs(d)<0.5)break;m+=d;kRules.length=base;kRule(list,th,'margin-top:'+m.toFixed(2)+'px!important');kFlush()}}
-        }
+      L=Array.prototype.slice.call(cs[0].querySelectorAll('ol.klist>li'));R=Array.prototype.slice.call(cs[2].querySelectorAll('ol.klist>li'));
+      S=Array.prototype.slice.call(cs[1].querySelectorAll('.kserlist>.kser-row'));A=cs[1].querySelector('.karchive');Y=A?Array.prototype.slice.call(A.querySelectorAll(':scope>.ka-year')):[];
+    }
+    var three=L.length&&R.length,hold='';
+    /* the side columns set the block's height; the middle column fits itself to their rows */
+    if(three){hold=kPath(cs[1],th,'data-kc')+'{contain:size!important}';
+      if(!kSheet||kSheet.textContent.indexOf(hold)<0){kFlush(hold);kOff()}
+      th.setAttribute('data-kc','');
+      if(kOneCol([L,R])){three=0;th.removeAttribute('data-kc')}}
+    else if(th)th.removeAttribute('data-kc');
+    var c3=null,H3=[];
+    if(k3){c3=Array.prototype.map.call(k3.querySelectorAll(':scope>.k3col'),function(c){return Array.prototype.slice.call(c.querySelectorAll(':scope>.k5'))});
+      if(kOneCol(c3))c3=null;else{var n3=Math.max.apply(null,c3.map(function(c){return c.length}));for(var i=0;i<n3;i++){H3[i]=0;c3.forEach(function(c){H3[i]=Math.max(H3[i],kH(c[i]))})}}}
+    var n=0,H=[],hL=[],gap=0,off=0,mid=false;
+    if(three){
+      n=Math.max(L.length,R.length);off=n-S.length;mid=off>=1&&S.length&&A&&A.classList.contains('folded')&&Y.length;
+      for(var j=0;j<n;j++){H[j]=Math.max(kH(L[j]),kH(R[j]));hL[j]=L[j]?(H[j]>kH(L[j])+0.5?H[j]:kH(L[j])):0}
+      if(L.length>1)gap=kTop(L[1])-L[0].getBoundingClientRect().bottom;
+    }
+    /* everything above read the rows at their own height; from here on only rules are written */
+    if(c3)kSet(c3,H3,k3);
+    if(three){
+      kSet([L,R],H,th);
+      if(mid){
+        var ah=0;
+        if(L.length>=n){for(var q=0;q<off;q++)ah+=hL[q]+(q?gap:0)}
+        else{/* the left list is the shorter one: read the rows again once the side rows are set */
+          kFlush(hold);for(var u=0;u<n;u++)hL[u]=kH(L[u]);ah=L[off-1].getBoundingClientRect().bottom-kTop(L[0])}
+        ah=Math.max(40,ah);
+        S.forEach(function(e,i){var h=kPx(th,hL[i+off]);kRule(e,th,'height:'+h+'!important;min-height:'+h+'!important')});
+        kRule(A,th,'display:flex!important;flex-direction:column!important;height:'+kPx(th,ah)+'!important');
+        var yh=kPx(th,ah/Y.length);Y.forEach(function(y){kRule(y,th,'min-height:0!important;height:'+yh+'!important')});
       }
     }
-    kFlush();
+    kFlush(hold);
   }
   function doorsEven(){
     var g=document.querySelector('.kd-grid');if(!g)return;g.classList.remove('kd-stack');
     var wrap=Array.prototype.some.call(g.querySelectorAll('.kd-door'),function(d){var a=d.querySelector('.kd-ne'),b=d.querySelector('.kd-en');return a&&b&&b.offsetTop>a.offsetTop+4});
     if(wrap)g.classList.add('kd-stack');
   }
-  var kRS=0,kRO=null,kSeen=[];function evenUp(){if(kRS)clearTimeout(kRS);kRS=setTimeout(function(){kRS=0;try{doorsEven();rowSync();kWatch()}catch(e){}},40)}
+  /* v137: evenUp is asked for on every page change, and each real pass costs several whole-page layouts. Skip the pass when nothing that feeds it
+     (width, the blocks' contents, row and text heights) has changed since the last one; on desktop this ended a 2-second run of repeat passes. */
+  function kSig(){var a=[window.innerWidth,kSheet&&kSheet.isConnected?kSheet.textContent.length:-1];
+    kRoots.forEach(function(r){a.push(r.isConnected&&r.hasAttribute('data-kon')?r.getAttribute('style'):0)});
+    ['.kstart3','.three','.kd-grid'].forEach(function(s){var r=document.querySelector(s);if(!r){a.push('-');return}
+      a.push(r.className,r.getElementsByTagName('*').length,r.textContent.length,r.querySelectorAll('.folded').length);
+      Array.prototype.forEach.call(r.querySelectorAll('.k5,.k5-t,ol.klist>li,.kl-t,.kser-row,.kd-door,.kd-ne,.kd-en,img'),function(e){a.push(Math.round(e.getBoundingClientRect().height*4))})});
+    return a.join(',')}
+  var kRS=0,kRO=null,kSeen=[],kLast='';function evenUp(){if(kRS)clearTimeout(kRS);kRS=setTimeout(function(){kRS=0;try{if(kLast&&kSig()===kLast)return;doorsEven();rowSync();kWatch();kLast=kSig()}catch(e){}},40)}
   function kWatch(){if(!window.ResizeObserver)return;if(!kRO)kRO=new ResizeObserver(function(){evenUp()});
     Array.prototype.forEach.call(document.querySelectorAll('.kstart3>.k3col .k5-t,.three ol.klist>li .kl-t,.three ol.klist>li>div,.kd-door'),function(e){if(kSeen.indexOf(e)<0){kSeen.push(e);kRO.observe(e)}});
     kSeen=kSeen.filter(function(e){if(document.contains(e))return true;kRO.unobserve(e);return false})}
