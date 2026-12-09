@@ -66,8 +66,11 @@ window.kTiny=window.kTiny||function(u,n){
     var head=document.querySelector('header.post-head'); if(!head)return;
     var row=head.querySelector('.klrow'), sh=head.querySelector('.kshare.top'); if(!row||!sh)return;
     if(sh.parentNode!==row){row.insertBefore(sh,row.firstChild);row.classList.add('k1row');}
+    /* two rows (2026-12-09): Listen + Follow on the first line, the share buttons always shown on a second line below */
+    row.classList.add('k2row'); row.classList.toggle('k2-noaud',!row.querySelector('.klisten,.kl-ph'));
     var kf=row.querySelector('.kfollow');if(kf&&!kf.querySelector('.kf-face')){var f=document.createElement('img');f.className='kf-face';f.alt='';f.width=34;f.height=34;f.loading='lazy';f.src='https://assets.kafka.blog/basava-priest-king-160.jpg';kf.insertBefore(f,kf.firstChild)}
     var lbl=sh.querySelector('.lbl'); if(!lbl||lbl.getAttribute('data-k1'))return; lbl.setAttribute('data-k1','1');
+    if(row.classList.contains('k2row')){lbl.textContent='Share';return}
     lbl.setAttribute('role','button');lbl.setAttribute('tabindex','0');lbl.setAttribute('aria-expanded','false');
     function set(o){sh.classList.toggle('is-open',o);lbl.setAttribute('aria-expanded',o?'true':'false')}
     lbl.addEventListener('click',function(e){e.preventDefault();set(!sh.classList.contains('is-open'))});
