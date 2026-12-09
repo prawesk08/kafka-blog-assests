@@ -209,13 +209,17 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
 
     /* Smart Heading (order:1) + Subheading (order:2) */
     if(ph&&h1){
+      /* v210 (2026-12-09): a title finished at build time (data-kbaked) already carries its subtitle and must not be
+         rewritten; work out the subtitle from the original title kept in data-kraw, exactly as before. */
+      var baked=h1.hasAttribute('data-kbaked');
       var rawTitle=(h1.textContent||'').trim();
+      if(baked){var dec=document.createElement('textarea');dec.innerHTML=h1.getAttribute('data-kraw')||'';rawTitle=dec.value.trim();}
       var spTitle=splitTitle(rawTitle,42);
       var existingSub=ph.querySelector('.kafka-subtitle');
       var subText=existingSub?(existingSub.textContent||'').trim():'';
 
       if(spTitle.sub){
-        h1.textContent=spTitle.head;
+        if(!baked)h1.textContent=spTitle.head;
         if(!subText)subText=spTitle.sub;
       }
 
@@ -241,7 +245,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
         }
       }
       if(subText){
-        var headTxt=(h1.textContent||'').trim();
+        var headTxt=baked?spTitle.head:(h1.textContent||'').trim();
         if(subText.toLowerCase()!==headTxt.toLowerCase()){
           if(existingSub){
             existingSub.textContent=subText;
