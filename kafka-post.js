@@ -2156,6 +2156,12 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       }
       /* entries from the flat manifest carry only a title: borrow the post's own picture and summary */
       if (!item.poster) item.poster = metaContent('meta[property="og:image"]');
+      /* v209 (2026-12-09): the share picture is 1200px wide; the film frame is rarely that wide on screen, so ask the
+         picture server for the shown size (PageSpeed flagged ~470 KB of waste on phones). */
+      if (item.poster && /^https:\/\/img\.kafka\.blog\/.*=w1200(-r[a-z0-9-]*)?$/.test(item.poster)){
+        var pw = Math.min(1200, Math.ceil(Math.min(window.innerWidth || 800, 900) * Math.min(window.devicePixelRatio || 1, 2) / 200) * 200);
+        item.poster = item.poster.replace(/=w1200(?=(-r[a-z0-9-]*)?$)/, "=w" + pw);
+      }
       if (!item.description) item.description = metaContent('meta[name="description"]') || metaContent('meta[property="og:description"]');
       if (!item.alt) item.alt = item.title || "";
       mountVideo(item);
