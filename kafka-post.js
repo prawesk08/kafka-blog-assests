@@ -1812,7 +1812,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
           '<button type="button" class="kvid-ov kvid-ov-share" aria-label="' + esc(L.shv) + '" title="' + esc(L.shv) + '">' + IC.share + '</button>' +
           '<a class="kvid-ov kvid-ov-sp" target="_blank" rel="noopener" href="' + esc(spUrl) + '" aria-label="' + esc(L.sp) + '" title="' + esc(L.sp) + '">' + IC.sp + '</a>' +
         '</div>' +
-        '<video controls playsinline autopictureinpicture x-webkit-airplay="allow" preload="metadata" poster="' + esc(item.poster) + '" aria-label="' + esc(item.alt) + '" title="' + esc(item.title) + '">' +
+        '<video controls playsinline autopictureinpicture x-webkit-airplay="allow" preload="none" poster="' + esc(item.poster) + '" aria-label="' + esc(item.alt) + '" title="' + esc(item.title) + '">' +
           '<source src="' + esc(item.src) + '" type="video/mp4"/>' +
         '</video>' +
       '</div>' +
