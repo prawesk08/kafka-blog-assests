@@ -600,11 +600,11 @@ window.kTiny=window.kTiny||function(u,n){
     n.appendChild(t);
   })}
   /* fit: cover width from the panel height; drop note lines (then rule, then author) until nothing overflows */
-  function fit(){[].forEach.call(document.querySelectorAll('[data-kn]'),function(n){
+  function fit(){[].forEach.call(document.querySelectorAll('.kafka-item-note[data-kn]'),function(n){ /* v142: only the bookplate notes; photo/series headings also carry data-kn and threw here */
     var f=n.querySelector('.kn-fig'),t=n.querySelector('.kn-text'),b=n.querySelector('.kn-body'),r=n.querySelector('.kn-rule'),a=n.querySelector('.kn-by'),lb=n.querySelector('.kn-label');
     var h=n.clientHeight;if(!h)return;
     n.setAttribute('data-kns',h>=110?'l':(h>=80?'m':'s'));
-    if(!f){var f2=fig(n.closest('.kafka-item'));if(f2){n.insertBefore(f2,n.firstChild);f=f2}}
+    if(!f&&n.closest('.kafka-item')){var f2=fig(n.closest('.kafka-item'));if(f2){n.insertBefore(f2,n.firstChild);f=f2}}
     if(f)f.style.width=Math.round((h-16)*2/3)+'px';
     [r,a,lb].forEach(function(x){if(x)x.style.removeProperty('display')});
     var lines=3;b.style.webkitLineClamp=lines;
