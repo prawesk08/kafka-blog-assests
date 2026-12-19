@@ -2226,3 +2226,146 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
   sc.src = base + "kafka-player.js?v=3";
   document.head.appendChild(sc);
 })();
+
+/* v213 (2026-12-19): the title bar in two parts.
+   Line 1: Share (70%) | the writer's socials (30%).
+   Line 2: a Read Bar of its own: "सुन्नुहोस् · Listen to this", play, a seek slider with the time played and the full length,
+   the narrator's voice by name, speed and stop. The player element itself is not rebuilt: it is moved and re-laid, so its
+   own seek, keyboard, dock and mini-player code keep working. Voice names come from two optional manifest fields, vf and vm. */
+(function(){
+  var kv=document.getElementById('kview');
+  if(!kv||(kv.getAttribute('data-view')||'')!=='post')return;
+  var NE=/[\u0900-\u097F]/.test((document.querySelector('.post-head h1')||{}).textContent||'');
+  var chain='';for(var i=1;i<=48;i++)chain+=':not(#krb'+i+')';
+  var P='html body .kreadbar'+chain, R='html body .klrow.k3row'+chain;
+  var K=P+'>.klisten.top-of-post';
+  var css=
+    '.kreadbar{display:block;width:100%;margin:10px 0 0;box-sizing:border-box}'+
+    '.kreadbar:empty{display:none}'+
+    '.krb-x{display:none}'+
+    /* line 1 */
+    R+'{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;padding:0!important}'+
+    R+'>.kshare.top{order:1!important;flex:0 0 70%!important;width:70%!important;max-width:70%!important;min-width:0!important;margin:0!important;padding:8px 12px!important;border:0!important;border-right:1px solid rgba(25,25,24,.12)!important;border-radius:0!important;box-sizing:border-box!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;align-content:center!important;gap:6px 7px!important;overflow:visible!important;background:transparent!important}'+
+    R+'>.kfollow{order:2!important;flex:0 0 30%!important;width:30%!important;max-width:30%!important;min-width:0!important;margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;opacity:1!important}'+
+    /* line 2: the Read Bar */
+    K+'{zoom:1!important;display:grid!important;grid-template-columns:48px auto auto 1fr auto auto auto!important;grid-template-rows:auto auto!important;column-gap:10px!important;row-gap:10px!important;align-items:center!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:14px 16px 12px 14px!important;border:1px solid rgba(25,25,24,.16)!important;border-radius:18px!important;background:#FBFAF7!important;box-shadow:0 1px 0 rgba(25,25,24,.04)!important;box-sizing:border-box!important;flex:none!important;opacity:1!important}'+
+    K+' .kl-left,'+K+' .kl-right{display:contents!important}'+
+    K+' .kl-play{background:#9a5047!important;color:#FFFDF9!important;grid-column:1!important;grid-row:1!important;width:46px!important;height:46px!important;min-width:46px!important;margin:0!important;align-self:center!important}'+
+    K+' .kl-play svg{width:20px!important;height:20px!important}'+
+    K+' .kl-mid{grid-column:2/-1!important;grid-row:1!important;display:grid!important;grid-template-columns:auto 1fr auto!important;column-gap:10px!important;row-gap:9px!important;align-items:center!important;min-width:0!important;width:auto!important;order:0!important;flex:none!important;margin:0!important}'+
+    K+' .kl-label,'+K+' .kl-note,'+K+' .kl-mid .kl-time{display:none!important}'+
+    K+' .krb-x{display:block}'+
+    K+' .krb-title{grid-column:1/3;grid-row:1;min-width:0;font:600 16px/1.25 Martel,Inter,system-ui,sans-serif;color:#1A1A18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+    K+' .krb-title i{font-style:normal;font-weight:400;color:#8a8378;padding:0 6px}'+
+    K+' .krb-title span{font:500 14px/1.25 Inter,system-ui,sans-serif;color:#5e584f}'+
+    K+' .krb-meta{grid-column:3;grid-row:1;text-align:right;font:500 12px/1.25 Inter,system-ui,sans-serif;color:#6b655c;white-space:nowrap}'+
+    K+' .krb-cur,'+K+' .krb-tot{grid-row:2;font:600 12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:#1A1A18;min-width:38px}'+
+    K+' .krb-cur{grid-column:1}'+K+' .krb-tot{grid-column:3;text-align:right;color:#6b655c}'+
+    K+' .kl-mid .kl-track{grid-column:2!important;grid-row:2!important;display:block!important;position:relative!important;height:6px!important;width:auto!important;margin:0!important;background:#E3DFD6!important;border-radius:99px!important;overflow:visible!important;cursor:pointer}'+
+    K+' .kl-track .kl-fill{display:block!important;height:100%!important;border-radius:99px!important}'+
+    K+' .kl-thumb{width:16px!important;height:16px!important;margin:-8px 0 0 -8px!important}'+
+    K+' .krb-vl,'+K+' .krb-sl{grid-row:2;font:500 12px/1 Inter,system-ui,sans-serif;color:#6b655c;white-space:nowrap}'+
+    K+' .krb-vl{grid-column:2}'+K+' .krb-sl{grid-column:5}'+
+    K+' .kl-voice{grid-column:3!important;grid-row:2!important;margin:0!important;justify-self:start;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important}'+
+    K+' .kl-voice button{font-size:0!important;line-height:1!important;padding:7px 12px!important;white-space:nowrap;width:auto!important;height:auto!important;min-width:0!important;flex:none!important;display:inline-flex!important;align-items:center!important;gap:5px}'+
+    K+' .kl-voice button[data-name]::after{content:attr(data-name);font:600 12.5px/1 Inter,system-ui,sans-serif}'+
+    K+' .kl-speed{grid-column:6!important;grid-row:2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:48px!important;height:30px!important;margin:0!important;font-size:12.5px!important}'+
+    K+' .kl-stop{grid-column:7!important;grid-row:2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;margin:0!important;border:1px solid rgba(26,26,24,.22)!important;border-radius:50%!important;background:#F1EBE2!important}'+
+    '@media (max-width:640px){'+
+      R+'>.kshare.top{flex-wrap:nowrap!important;overflow-x:auto!important;padding:8px 8px!important;scrollbar-width:none}'+
+      R+'>.kfollow{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:6px 4px!important;overflow:hidden!important}'+R+'>.kfollow .kf-face,'+R+'>.kfollow .kf-h{display:none!important}'+R+'>.kfollow .kf-top{justify-content:center!important;overflow:visible!important}'+R+'>.kfollow .kf-ics{display:grid!important;grid-template-columns:repeat(3,22px)!important;gap:4px 5px!important;justify-content:center!important;width:auto!important}'+R+'>.kfollow .kf-ics a,'+R+'>.kfollow .kf-ics button{width:22px!important;height:17px!important;border-radius:5px!important}'+R+'>.kfollow .kf-ics svg{width:11px!important;height:11px!important}'+
+      K+'{grid-template-columns:44px auto 1fr auto auto!important;column-gap:8px!important;padding:12px 12px 11px!important}'+
+      K+' .kl-play{width:42px!important;height:42px!important;min-width:42px!important}'+
+      K+' .krb-title{grid-column:1/-1;font-size:15px}'+K+' .krb-title span{font-size:13px}'+
+      K+' .krb-meta,'+K+' .krb-vl,'+K+' .krb-sl{display:none}'+
+      K+' .kl-voice{grid-column:1/3!important}'+K+' .kl-speed{grid-column:4!important}'+K+' .kl-stop{grid-column:5!important}'+
+    '}';
+  function styleOnce(){if(document.getElementById('krb-css'))return;var st=document.createElement('style');st.id='krb-css';st.textContent=css;document.head.appendChild(st)}
+  function span(cls,html){var s=document.createElement('span');s.className='krb-x '+cls;if(html)s.innerHTML=html;return s}
+  function mmss(sec){sec=Math.max(0,Math.round(sec||0));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(s<10?'0':'')+s}
+  var entry=null;
+  function sync(pl){
+    var t=pl.querySelector('.kl-mid .kl-time'),cur=pl.querySelector('.krb-cur'),tot=pl.querySelector('.krb-tot'),meta=pl.querySelector('.krb-meta');
+    if(!cur||!tot)return;
+    var on=pl.querySelector('.kl-voice button.on'),v=on?on.getAttribute('data-v'):'f';
+    var raw=((t&&t.textContent)||'').trim(),parts=raw.split('/'),c='',d='';
+    if(parts.length>1){c=parts[0].trim();d=parts[1].trim()}else if(/^\d/.test(raw))d=raw;
+    if(!/^\d/.test(d))d=entry?mmss(entry[v==='m'?'sm':'sf']||entry.sf||entry.sm||entry.s):'';
+    if(!/^\d/.test(c))c=pl.classList.contains('on')&&t&&t.getAttribute('data-cur')||'0:00';
+    if(cur.textContent!==c)cur.textContent=c; if(tot.textContent!==d)tot.textContent=d;
+    function secs(x){var a=String(x).split(':'),n=0,i;for(i=0;i<a.length;i++)n=n*60+(+a[i]||0);return n}
+    var name=on&&on.getAttribute('data-name'),left=secs(d)-secs(c);
+    var txt=(name?(NE?'\u0938\u094d\u0935\u0930: ':'Voice: ')+name:(NE?'\u0905\u0921\u093f\u092f\u094b':'Audio'))+(d?' \u00b7 '+(secs(c)>0&&left>0?(NE?'\u092c\u093e\u0901\u0915\u0940 ':'left ')+mmss(left):Math.max(1,Math.round(secs(d)/60))+(NE?' \u092e\u093f\u0928\u0947\u091f':' min')):'');
+    if(meta&&meta.textContent!==txt)meta.textContent=txt;
+  }
+  function dress(pl){
+    if(!pl||pl.getAttribute('data-krb'))return; var mid=pl.querySelector('.kl-mid'),track=pl.querySelector('.kl-track'); if(!mid||!track)return;
+    pl.setAttribute('data-krb','1');
+    mid.insertBefore(span('krb-title',NE?'\u0938\u0941\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d<i>\u00b7</i><span>Listen to this</span>':'Listen to this<i>\u00b7</i><span>\u0938\u0941\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d</span>'),mid.firstChild);
+    mid.insertBefore(span('krb-meta'),track); mid.insertBefore(span('krb-cur'),track); mid.appendChild(span('krb-tot'));
+    var voice=pl.querySelector('.kl-voice'),speed=pl.querySelector('.kl-speed');
+    if(voice)voice.parentNode.insertBefore(span('krb-vl',NE?'\u0938\u094d\u0935\u0930 \u00b7 Voice':'Voice'),voice);
+    if(speed)speed.parentNode.insertBefore(span('krb-sl',NE?'\u0917\u0924\u093f \u00b7 Speed':'Speed'),speed);
+    function names(){Array.prototype.forEach.call(pl.querySelectorAll('.kl-voice button'),function(b){var v=b.getAttribute('data-v'),n=entry&&entry[v==='m'?'vm':'vf'];
+      b.setAttribute('data-name',n||(NE?(v==='m'?'\u092a\u0941\u0930\u0941\u0937 \u0938\u094d\u0935\u0930':'\u092e\u0939\u093f\u0932\u093e \u0938\u094d\u0935\u0930'):(v==='m'?'Male voice':'Female voice')))});sync(pl)}
+    names();
+    if(window.KAFKA_GET_MANIFEST)window.KAFKA_GET_MANIFEST().then(function(m){entry=m&&m[location.pathname]||null;names()});
+    if(window.MutationObserver)new MutationObserver(function(){sync(pl)}).observe(pl,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','data-cur']});
+  }
+  var busy=false;
+  function apply(){
+    if(busy)return;
+    var row=document.querySelector('header.post-head .klrow');if(!row)return;
+    var share=row.querySelector('.kshare.top'),fol=row.querySelector('.kfollow');if(!share||!fol)return;
+    busy=true;
+    try{
+      styleOnce();
+      var bar=row.parentNode.querySelector('.kreadbar');
+      if(!bar){bar=document.createElement('div');bar.className='kreadbar';if(row.style.order)bar.style.order=row.style.order;row.parentNode.insertBefore(bar,row.nextSibling)}
+      Array.prototype.forEach.call(row.children,function(c){if(c.classList&&(c.classList.contains('klisten')||c.classList.contains('kl-ph')))bar.appendChild(c)});
+      row.classList.add('k3row');
+      dress(bar.querySelector('.klisten.top-of-post'));
+    }finally{busy=false}
+  }
+  apply();[200,600,1200,2500,4500,8000].forEach(function(t){setTimeout(apply,t)});
+  window.addEventListener('load',apply);
+  var head=document.querySelector('header.post-head');
+  if(head&&window.MutationObserver)new MutationObserver(apply).observe(head,{childList:true,subtree:true});
+})();
+
+/* v213 (2026-12-19): the opening of a post, in this order: title bar, the rule, the excerpt (bold),
+   the featured photo, the contents pull-down, a small divider, then the text.
+   The excerpt is the header's .post-sub2 line, moved under the rule. The featured photo is the post's own
+   .kafka-cover, shown only when the post asks for it with class "kfeature" (other posts keep their cover hidden,
+   since many repeat it in the text); its caption comes from data-caption. */
+(function(){
+  var kv=document.getElementById('kview');
+  if(!kv||(kv.getAttribute('data-view')||'')!=='post')return;
+  var chain='';for(var i=1;i<=48;i++)chain+=':not(#kop'+i+')';
+  var H='html body header.post-head'+chain, A='html body .prose'+chain;
+  var css=
+    H+'>.post-sub2{order:20!important;margin:16px 0 2px!important;padding:0!important;font-weight:600!important;font-style:normal!important;font-size:1.06em!important;line-height:1.7!important;color:#2a2522!important;max-width:none!important}'+
+    A+'>.kafka-cover.kfeature{display:block!important;margin:18px 0 6px!important;padding:0!important}'+
+    A+'>.kafka-cover.kfeature figure{margin:0!important}'+
+    A+'>.kafka-cover.kfeature img{display:block!important;width:100%!important;height:auto!important;border-radius:10px!important;margin:0!important}'+
+    A+'>.kafka-cover.kfeature figcaption{margin:8px 0 0!important;text-align:center!important;font-size:.8em!important;line-height:1.5!important;color:#6b655c!important}'+
+    '.kstart-sep{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px auto 22px;width:120px;color:#A84A3B}'+
+    '.kstart-sep::before,.kstart-sep::after{content:"";flex:1;height:1px;background:rgba(25,25,24,.22)}'+
+    '.kstart-sep i{width:7px;height:7px;transform:rotate(45deg);background:currentColor;opacity:.75}';
+  function apply(){
+    var prose=document.querySelector('.prose');if(!prose)return;
+    if(!document.getElementById('kop-css')){var st=document.createElement('style');st.id='kop-css';st.textContent=css;document.head.appendChild(st)}
+    var cov=prose.querySelector(':scope > .kafka-cover.kfeature'),img=cov&&cov.querySelector('img');
+    if(cov&&img&&!cov.querySelector('figure')){
+      var fig=document.createElement('figure');img.parentNode.insertBefore(fig,img);fig.appendChild(img);
+      img.removeAttribute('loading');
+      var cap=cov.getAttribute('data-caption');if(cap){var fc=document.createElement('figcaption');fc.textContent=cap;fig.appendChild(fc)}
+    }
+    var toc=prose.querySelector(':scope > details.ktoc-box');
+    if(cov&&img&&toc&&(cov.compareDocumentPosition(toc)&Node.DOCUMENT_POSITION_PRECEDING))prose.insertBefore(cov,toc);
+    var after=toc||(cov&&img?cov:null);
+    if(after&&!prose.querySelector(':scope > .kstart-sep')){var s=document.createElement('div');s.className='kstart-sep';s.setAttribute('aria-hidden','true');s.innerHTML='<i></i>';prose.insertBefore(s,after.nextSibling)}
+    else if(toc){var sep=prose.querySelector(':scope > .kstart-sep');if(sep&&toc.nextElementSibling!==sep)prose.insertBefore(sep,toc.nextSibling)}
+  }
+  apply();[300,900,2000,4000,7000].forEach(function(t){setTimeout(apply,t)});window.addEventListener('load',apply);
+})();
