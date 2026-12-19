@@ -1685,9 +1685,9 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       ".prose>.kvid-wrap.kvid-top .kvid-meta{padding:11px 14px 12px}",
       /* v204: no film description under the film (it stays in the page data for search engines); a divider sets the film apart from the post */
       "figure.kvid-wrap .kvid-meta .kvid-cap,figure.kvid-wrap .kvid-meta .kvid-more{display:none!important}",
-      ".prose>.kvid-wrap.kvid-top{margin-bottom:14px!important}",
+      ".prose>.kvid-wrap.kvid-top{margin-bottom:26px!important}",
       ".kvid-toast:empty{display:none}",
-      ".kvid-sep{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 18px;min-height:12px}",
+      ".kvid-sep{display:flex;align-items:center;gap:12px;width:100%;margin:26px 0 18px;min-height:12px}",
       ".kvid-sep::before,.kvid-sep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,102,91,0),rgba(168,102,91,.5))}",
       ".kvid-sep::after{background:linear-gradient(270deg,rgba(168,102,91,0),rgba(168,102,91,.5))}",
       ".kvid-sep span{width:7px;height:7px;transform:rotate(45deg);background:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.22);flex:0 0 auto}",
@@ -1999,33 +1999,40 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
     if (!prose) return;
     /* v202: the owner's own film or song (OWN_FILMS) sits at the very top of the post, centred on the whole post,
        above the poem and its photo/drawing column. */
-    /* v203 (2026-11-28): every film, poem or not, sits at the very top of the post, centred on the whole post
-       (owner: "all the videos ... on top"). The poem then keeps its own layout below: poem left, photo and drawing right. */
+    /* v203 (2026-11-28): every film, poem or not, sat at the very top of the post (owner: "all the videos ... on top"). */
+    /* v211 (2026-12-18): every film now sits at the bottom of the post, centred on the whole post, right after the written
+       text (owner: "move all the videos ... to the bottom of my blog post content"). It goes after the poem row on poems and
+       after the last paragraph on other posts, and before the end matter: FAQ, References/Sources, Read also, On my shelf,
+       the series strip, the comments and the end mark. The divider now sits above the film, between the text and the film. */
     if (true){
-      var prow = prose.querySelector(":scope > .poem-row");
       var playingNow = fig.querySelector && fig.querySelector("video") && !fig.querySelector("video").paused;
       if (playingNow && fig.parentNode === prose) return;   // never move a film that is playing: moving it stops it
-      /* where the film goes: poems, above the poem row; other posts, under the contents and series blocks, just above where the text starts */
-      var ref2 = null;
-      if (prow) ref2 = prow;
-      else {
-        var kids = prose.children, after = null;
-        for (var ki = 0; ki < Math.min(kids.length, 12); ki++){
-          var kc = kids[ki];
-          if (kc === fig || kc.classList.contains("kvid-sep") || kc.classList.contains("kvid-hold") || kc.classList.contains("kvid-wrap")) continue;
-          if (kc.matches(".ktoc-box,.kser-hero,.kser-mini,.kser-top")) after = kc; else break;
-        }
-        ref2 = after ? after.nextElementSibling : prose.firstElementChild;
-        while (ref2 && (ref2 === fig || ref2.classList.contains("kvid-sep") || ref2.classList.contains("kvid-hold") || ref2.classList.contains("kvid-wrap"))) ref2 = ref2.nextElementSibling;
-      }
+      var isFilm = function(n){ return n === fig || n.classList.contains("kvid-sep") || n.classList.contains("kvid-hold") || n.classList.contains("kvid-wrap"); };
+      /* blocks that follow the post's own text */
+      var TAIL = ".end-doodle,.kser-bot,.kser-deck,.kalso-card,.kfaq-box,.kref-box,.kafka-readalso,.kx-shelf,.kcm,.kmore-poems,.art-rail,.cover-end,details,aside";
+      /* headings that start the end matter (same wording as the FAQ, References and Read next pull-downs below) */
+      var END_HEAD = /^(frequently asked questions|faq|common questions|read next|further reading|also read|\u0927\u0947\u0930\u0948\u0932\u0947 \u0938\u094b\u0927\u094d\u0928\u0947 \u092a\u094d\u0930\u0936\u094d\u0928|\u092a\u094d\u0930\u093e\u092f: \u0938\u094b\u0927\u093f\u0928\u0947 \u092a\u094d\u0930\u0936\u094d\u0928|\u092f\u094b \u092a\u0928\u093f \u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d)|^(references|sources|bibliography|notes & references|notes and references|\u0938\u094d\u0930\u094b\u0924|\u0938\u094d\u0930\u094b\u0924\u0939\u0930\u0942|\u0938\u0928\u094d\u0926\u0930\u094d\u092d|\u0938\u0928\u094d\u0926\u0930\u094d\u092d \u0938\u093e\u092e\u0917\u094d\u0930\u0940|\u0938\u0928\u094d\u0926\u0930\u094d\u092d \u0924\u0925\u093e \u0938\u094d\u0930\u094b\u0924)[\s:]*$/i;
+      var isEndHead = function(n){
+        if (!/^(H2|H3|H4|P)$/.test(n.tagName)) return false;
+        var t = (n.textContent || "").replace(/\s+/g, " ").trim();
+        return t.length > 0 && t.length <= 60 && END_HEAD.test(t);
+      };
+      var kids = Array.prototype.filter.call(prose.children, function(n){ return !isFilm(n); });
+      var cut = kids.length;
+      while (cut > 0 && kids[cut - 1].matches(TAIL)) cut--;
+      for (var ki = 0; ki < cut; ki++){ if (isEndHead(kids[ki]) || kids[ki].matches(".kfaq-box,.kref-box")){ cut = ki; break; } }
+      var ref2 = kids[cut] || null;
       var nx = fig.nextElementSibling;
-      var seated = fig.parentNode === prose && nx && nx.classList.contains("kvid-sep") && nx.nextElementSibling === ref2;
+      while (nx && nx !== fig && isFilm(nx)) nx = nx.nextElementSibling;
+      var pv = fig.previousElementSibling;
+      var seated = fig.parentNode === prose && pv && pv.classList.contains("kvid-sep") && nx === ref2;
       if (!seated){
         if (ref2) prose.insertBefore(fig, ref2); else prose.appendChild(fig);
-        Array.prototype.forEach.call(prose.querySelectorAll(":scope > .kvid-sep"), function(x){ if (x.previousElementSibling !== fig && x.parentNode) x.parentNode.removeChild(x); });
-        if (!(fig.nextElementSibling && fig.nextElementSibling.classList.contains("kvid-sep"))){
+        /* one divider, straight above the film; drop any other (also one left inside a poem column a rebuild moved) */
+        Array.prototype.forEach.call(prose.querySelectorAll(".kvid-sep"), function(x){ if (x !== fig.previousElementSibling && x.parentNode) x.parentNode.removeChild(x); });
+        if (!(fig.previousElementSibling && fig.previousElementSibling.classList.contains("kvid-sep"))){
           var sep = document.createElement("div"); sep.className = "kvid-sep"; sep.setAttribute("aria-hidden", "true"); sep.innerHTML = "<span></span>";
-          fig.parentNode.insertBefore(sep, fig.nextSibling);
+          fig.parentNode.insertBefore(sep, fig);
         }
       }
       sepArt();
