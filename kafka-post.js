@@ -2178,18 +2178,30 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
       mountVideo(item);
     })
     .catch(dropHold);
-  function dropHold(){ kvidGone = true; var h = document.querySelector(".kvid-hold"); if (h && h.parentNode) h.parentNode.removeChild(h); }
+  function dropHold(){
+    kvidGone = true; var h = document.querySelector(".kvid-hold"); if (h && h.parentNode) h.parentNode.removeChild(h);
+    /* v212: no film for this post, so no divider either */
+    if (!document.querySelector(".kvid-wrap")) Array.prototype.forEach.call(document.querySelectorAll(".kvid-sep"), function(x){ if (x.parentNode) x.parentNode.removeChild(x); });
+  }
 })();
 
 /* v202 (2026-11-28): poem posts. The end mark (doodle) under a poem was centred on the poem column only;
    it now sits under the poem and its photo column, centred on the whole post. */
 (function(){
+  function slotAfterRow(row, ed){
+    var at = row.nextElementSibling;
+    while (at && at !== ed && at.matches(".kvid-sep,.kvid-wrap,.kvid-hold")) at = at.nextElementSibling;
+    return at;
+  }
   function fix(){
     var row = document.querySelector(".prose > .poem-row");
     var ed = row && (row.querySelector(".end-doodle") || row.parentNode.querySelector(":scope > .end-doodle.kend-centre"));
     if (!ed) return;
     ed.classList.add("kend-centre");
-    if (row.nextSibling !== ed) row.parentNode.insertBefore(ed, row.nextSibling);
+    /* v212 (2026-12-19): since v211 the post film (and its divider) sits between the poem row and the end mark.
+       Skip over them, or this and the film placer move each other forever and the page freezes (seen on /2026/01/love.html). */
+    var at = slotAfterRow(row, ed);
+    if (at !== ed) row.parentNode.insertBefore(ed, at);
   }
   if (!document.getElementById("kend-css")){
     var st = document.createElement("style"); st.id = "kend-css";
@@ -2201,7 +2213,7 @@ window.KAFKA_DESC = {"/2023/02/sattako-mahabharat-hami-dhritarashtraharu.html":"
   window.addEventListener("load", fix);
   if (window.MutationObserver){
     var pr = document.querySelector(".prose");
-    if (pr) new MutationObserver(function(){ var r = pr.querySelector(":scope > .poem-row"); if (r && (r.querySelector(".end-doodle") || (pr.querySelector(":scope > .end-doodle.kend-centre") && r.nextSibling !== pr.querySelector(":scope > .end-doodle.kend-centre")))) fix(); }).observe(pr, {childList: true});
+    if (pr) new MutationObserver(function(){ var r = pr.querySelector(":scope > .poem-row"); if (r && (r.querySelector(".end-doodle") || (pr.querySelector(":scope > .end-doodle.kend-centre") && slotAfterRow(r, pr.querySelector(":scope > .end-doodle.kend-centre")) !== pr.querySelector(":scope > .end-doodle.kend-centre")))) fix(); }).observe(pr, {childList: true});
   }
 })();
 
